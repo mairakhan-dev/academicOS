@@ -8782,5 +8782,162 @@
 
     })();
 </script>
+    <!-- ================================================================
+     🔓 UNLIMITED FILE TYPES — Remove file type restrictions
+     Paste after the drag-drop code (or anywhere before </body>)
+     ================================================================ -->
+
+<script>
+    (function() {
+        'use strict';
+
+        // ================================================================
+        //  🔥 OVERRIDE: Accept ALL file types in drag-drop
+        //  Removes the type filtering so any file can be uploaded.
+        // ================================================================
+
+        // --- Patch the handleFiles function to accept ALL files ---
+        // We'll override the original handleFiles logic by replacing it.
+        // But since it's inside the IIFE, we need to redefine it globally.
+
+        // First, store the original if needed (but we'll just replace)
+        const originalHandleFiles = window._handleFiles || null;
+
+        // Define a new handleFiles that accepts ALL files without type checking
+        window._handleFiles = function(input, files, fileId) {
+            const maxSize = 50 * 1024 * 1024; // 50MB (adjust as needed)
+            const validFiles = [];
+            const invalidFiles = [];
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                // Only check size, not type
+                if (file.size > maxSize) {
+                    invalidFiles.push(`${file.name} (${formatSize(file.size)} exceeds ${formatSize(maxSize)})`);
+                    continue;
+                }
+                validFiles.push(file);
+            }
+
+            if (invalidFiles.length > 0) {
+                toast(`⚠️ ${invalidFiles.length} file(s) skipped due to size: ${invalidFiles.join(', ')}`, 'warning');
+            }
+
+            if (validFiles.length === 0) {
+                toast('⚠️ No valid files to upload (all exceeded size limit).', 'error');
+                return;
+            }
+
+            // Update the input's files
+            const dt = new DataTransfer();
+            validFiles.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+
+            // Update preview
+            updatePreview(fileId, dt.files);
+
+            // Trigger change event
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+
+            toast(`✅ ${validFiles.length} file(s) ready to upload!`, 'success');
+            if (window.playSound) playSound('success');
+        };
+
+        // --- Also update the DROP_CONFIG to allow all types (or remove restriction) ---
+        // We'll just patch the DROP_CONFIG if it exists
+        if (window.DROP_CONFIG) {
+            window.DROP_CONFIG.acceptedTypes = []; // Empty array = accept all
+        } else {
+            // Define it globally
+            window.DROP_CONFIG = {
+                maxFileSize: 50 * 1024 * 1024, // 50MB
+                acceptedTypes: [], // empty = accept all
+            };
+        }
+
+        // --- Override the file input enhancement to use our new handleFiles ---
+        // We need to replace the handleFiles call inside the drop event.
+        // Since the original code uses a closure, we can't easily replace it,
+        // but we can patch the drop event listener on existing zones.
+
+        // After DOM ready, patch all drop zones
+        function patchDropZones() {
+            document.querySelectorAll('.file-drop-zone').forEach(zone => {
+                // Remove existing drop listeners by cloning and re-adding
+                // But simpler: just add a new listener that overrides the default
+                // We'll use a capturing phase to intercept drops
+                zone.addEventListener('drop', function(e) {
+                    // If this zone already has our custom handler, skip
+                    if (this.dataset.patched === 'true') return;
+
+                    const files = e.dataTransfer.files;
+                    if (files.length === 0) return;
+
+                    // Find the associated input
+                    const inputId = this.dataset.inputId;
+                    if (!inputId) return;
+
+                    const input = document.getElementById(inputId);
+                    if (!input) return;
+
+                    // Prevent default and use our handler
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    // Use our custom handleFiles
+                    window._handleFiles(input, files, inputId);
+
+                    // Mark as patched so we don't double-process
+                    this.dataset.patched = 'true';
+                }, true); // capturing phase
+            });
+        }
+
+        // --- Also patch new zones as they appear ---
+        const observer = new MutationObserver(() => {
+            patchDropZones();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        // --- Initial patch ---
+        setTimeout(patchDropZones, 200);
+
+        // --- Also make sure the size check uses our new max ---
+        // Override the global formatSize if needed
+        if (typeof formatSize === 'undefined') {
+            window.formatSize = function(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(1) + ' MB';
+            };
+        }
+
+        console.log('✅ Drag-drop now accepts ALL file types (PPTX, MP4, ZIP, etc.)');
+        console.log('📂 Size limit: 50MB per file (adjust in code if needed)');
+
+        // --- Also, to be safe, patch the original handleFiles in the main script if possible ---
+        // Since the original code is inside an IIFE, we can't directly override it.
+        // But we can override the event listener on the drop zone.
+        // We already did that with the capturing phase.
+
+        // Bonus: Also patch the "change" event to not filter types
+        document.addEventListener('change', function(e) {
+            const input = e.target;
+            if (input && input.type === 'file' && input.dataset.draggable === 'true') {
+                // It's a file input enhanced by our system
+                // We'll let the existing handler work, but we already removed type filtering
+                // so it should accept all.
+            }
+        }, true);
+
+        console.log('✅ Drag-drop now accepts ALL file types (PPTX, MP4, ZIP, etc.)');
+        console.log('📂 Size limit: 50MB per file (adjust in code if needed)');
+
+        // Also add a quick override for the "addPastPaper" and others if they have type checks
+        // But those use the file input's files property directly, so no extra filter there.
+
+        // Done.
+    })();
+</script>
 </body>
 </html>
