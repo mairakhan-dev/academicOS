@@ -8189,5 +8189,598 @@
 
     })();
 </script>
+    <!-- ================================================================
+     📤 DRAG & DROP FILE UPLOAD — Universal file dropper
+     Paste this before </body> in your HTML file
+     ================================================================ -->
+
+<style>
+    /* ===== DRAG & DROP STYLES ===== */
+    
+    /* --- File input wrapper with drop zone --- */
+    .file-drop-zone {
+        position: relative;
+        border: 2px dashed var(--card-border);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem;
+        transition: all 0.3s ease;
+        background: var(--bg);
+        cursor: pointer;
+    }
+    .file-drop-zone.drag-over {
+        border-color: var(--royal-purple);
+        background: rgba(108, 59, 154, 0.06);
+        box-shadow: 0 0 0 4px rgba(108, 59, 154, 0.08);
+        transform: scale(1.005);
+    }
+    .file-drop-zone.drag-over .drop-overlay {
+        opacity: 1;
+        pointer-events: none;
+    }
+    .file-drop-zone .file-input {
+        display: block;
+        width: 100%;
+        padding: 1.5rem 0.5rem;
+        text-align: center;
+        cursor: pointer;
+        opacity: 1;
+        position: relative;
+        z-index: 2;
+    }
+    .file-drop-zone .file-input input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+        z-index: 3;
+    }
+    .file-drop-zone .file-input .drop-text {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        pointer-events: none;
+        user-select: none;
+    }
+    .file-drop-zone .file-input .drop-text .icon {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
+    .file-drop-zone .file-input .drop-text .action {
+        font-weight: 600;
+        color: var(--royal-purple);
+    }
+    .file-drop-zone .file-input .drop-text .sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    /* --- Drop overlay (shown when dragging) --- */
+    .drop-overlay {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-sm);
+        background: rgba(108, 59, 154, 0.06);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 5;
+        pointer-events: none;
+        border: 2px dashed var(--royal-purple);
+    }
+    .drop-overlay .drop-icon {
+        font-size: 3rem;
+        animation: bounceDrop 1s ease infinite;
+    }
+    .drop-overlay .drop-msg {
+        font-weight: 600;
+        color: var(--royal-purple);
+        margin-top: 0.3rem;
+        font-size: 0.95rem;
+    }
+    @keyframes bounceDrop {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+
+    /* --- File list preview inside drop zone --- */
+    .file-drop-zone .file-preview-list {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+    .file-drop-zone .file-preview-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.2rem 0.6rem;
+        background: var(--card-bg);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--card-border);
+        font-size: 0.8rem;
+        animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+        0% { opacity: 0; transform: translateY(10px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    .file-drop-zone .file-preview-item .name {
+        font-weight: 500;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .file-drop-zone .file-preview-item .size {
+        color: var(--text-muted);
+        font-size: 0.65rem;
+        margin: 0 0.5rem;
+    }
+    .file-drop-zone .file-preview-item .remove-btn {
+        cursor: pointer;
+        padding: 0.1rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        transition: all 0.2s ease;
+        background: none;
+        border: none;
+    }
+    .file-drop-zone .file-preview-item .remove-btn:hover {
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c4c;
+    }
+    .file-drop-zone .file-preview-item .file-icon {
+        margin-right: 0.4rem;
+    }
+
+    /* --- Modal with drop zone styles --- */
+    .modal .file-drop-zone {
+        margin-top: 0.2rem;
+    }
+
+    /* --- Dark mode adjustments --- */
+    .dark .file-drop-zone {
+        border-color: var(--card-border);
+        background: var(--bg);
+    }
+    .dark .file-drop-zone.drag-over {
+        border-color: var(--royal-purple);
+        background: rgba(108, 59, 154, 0.12);
+    }
+    .dark .file-drop-zone .file-input .drop-text {
+        color: var(--text-muted);
+    }
+    .dark .file-drop-zone .file-input .drop-text .action {
+        color: var(--royal-purple-light);
+    }
+    .dark .drop-overlay {
+        background: rgba(30, 26, 50, 0.8);
+        border-color: var(--royal-gold);
+    }
+    .dark .drop-overlay .drop-msg {
+        color: var(--royal-gold);
+    }
+    .dark .file-drop-zone .file-preview-item {
+        background: var(--card-bg);
+        border-color: var(--card-border);
+    }
+</style>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ================================================================
+        //  📤 DRAG & DROP FILE UPLOAD — Universal file dropper
+        //  Automatically enhances any file input with drag-and-drop
+        // ================================================================
+
+        // --- Configuration ---
+        const DROP_CONFIG = {
+            maxFileSize: 10 * 1024 * 1024, // 10MB
+            acceptedTypes: [
+                'image/*',
+                'application/pdf',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'text/plain',
+                'application/zip',
+                'application/x-zip-compressed'
+            ],
+        };
+
+        // --- Track file references per input ---
+        const fileInputMap = new Map();
+
+        // --- Utility: format file size ---
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        // --- Utility: get file icon ---
+        function getFileIcon(mimeType) {
+            if (!mimeType) return '📎';
+            if (mimeType.startsWith('image/')) return '🖼️';
+            if (mimeType === 'application/pdf') return '📄';
+            if (mimeType.includes('word')) return '📝';
+            if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return '📊';
+            if (mimeType.includes('zip') || mimeType.includes('compressed')) return '📦';
+            if (mimeType.startsWith('text/')) return '📃';
+            return '📎';
+        }
+
+        // --- Create a drop zone around a file input ---
+        function enhanceFileInput(input) {
+            if (input.dataset.draggable === 'true') return; // Already enhanced
+
+            const parent = input.parentElement;
+            if (!parent) return;
+
+            // Store original input reference
+            const fileId = input.id || 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            if (!input.id) input.id = fileId;
+
+            // Create drop zone wrapper
+            const wrapper = document.createElement('div');
+            wrapper.className = 'file-drop-zone';
+            wrapper.dataset.inputId = fileId;
+
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'drop-overlay';
+            overlay.innerHTML = `
+                <div class="drop-icon">📂</div>
+                <div class="drop-msg">Drop files here</div>
+            `;
+
+            // Create drop text
+            const dropText = document.createElement('div');
+            dropText.className = 'drop-text';
+            dropText.innerHTML = `
+                <span class="icon">📤</span>
+                <span class="action">Drop files here</span>
+                <span class="sub">or click to browse</span>
+            `;
+
+            // Create preview list
+            const previewList = document.createElement('div');
+            previewList.className = 'file-preview-list';
+            previewList.id = 'preview-' + fileId;
+
+            // Build the drop zone
+            const inputContainer = document.createElement('div');
+            inputContainer.className = 'file-input';
+            inputContainer.appendChild(dropText);
+            inputContainer.appendChild(input); // Move input inside
+            inputContainer.style.position = 'relative';
+
+            wrapper.appendChild(overlay);
+            wrapper.appendChild(inputContainer);
+            wrapper.appendChild(previewList);
+
+            // Replace parent content with wrapper
+            parent.innerHTML = '';
+            parent.appendChild(wrapper);
+
+            // --- Drag event handlers ---
+            wrapper.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.add('drag-over');
+                // Show overlay
+                const ov = this.querySelector('.drop-overlay');
+                if (ov) ov.style.opacity = '1';
+            });
+
+            wrapper.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+                const ov = this.querySelector('.drop-overlay');
+                if (ov) ov.style.opacity = '0';
+            });
+
+            wrapper.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+                const ov = this.querySelector('.drop-overlay');
+                if (ov) ov.style.opacity = '0';
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFiles(input, files, fileId);
+                }
+            });
+
+            // --- Click to browse (already handled by input) ---
+            input.setAttribute('multiple', 'multiple'); // Allow multiple files
+            input.dataset.draggable = 'true';
+
+            // --- Store reference ---
+            fileInputMap.set(fileId, { input, wrapper, previewList });
+
+            // --- Listen for file selection changes ---
+            input.addEventListener('change', function() {
+                const files = this.files;
+                if (files.length > 0) {
+                    updatePreview(fileId, files);
+                } else {
+                    clearPreview(fileId);
+                }
+            });
+
+            // --- Also watch for file removals via the remove buttons ---
+            input._removeFile = function(index) {
+                const dt = new DataTransfer();
+                const files = input.files;
+                for (let i = 0; i < files.length; i++) {
+                    if (i !== index) dt.items.add(files[i]);
+                }
+                input.files = dt.files;
+                if (dt.files.length > 0) {
+                    updatePreview(fileId, dt.files);
+                } else {
+                    clearPreview(fileId);
+                }
+                // Trigger change event
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+
+            // --- Override the input's click to ensure it opens file picker ---
+            // (already handled by native input behavior)
+
+            console.log('✅ Enhanced drag-drop for:', input.id || 'unnamed input');
+        }
+
+        // --- Handle dropped files ---
+        function handleFiles(input, files, fileId) {
+            // Filter valid files
+            const validFiles = [];
+            const invalidFiles = [];
+            const maxSize = DROP_CONFIG.maxFileSize;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                // Check size
+                if (file.size > maxSize) {
+                    invalidFiles.push(`${file.name} (${formatSize(file.size)} exceeds ${formatSize(maxSize)})`);
+                    continue;
+                }
+                // Check type (if accepted types specified)
+                const accepted = DROP_CONFIG.acceptedTypes.some(type => {
+                    if (type.endsWith('/*')) {
+                        const prefix = type.slice(0, -2);
+                        return file.type.startsWith(prefix);
+                    }
+                    return file.type === type;
+                });
+                // If no accepted types or file matches, accept it
+                if (accepted || DROP_CONFIG.acceptedTypes.length === 0) {
+                    validFiles.push(file);
+                } else {
+                    invalidFiles.push(`${file.name} (unsupported type: ${file.type || 'unknown'})`);
+                }
+            }
+
+            if (invalidFiles.length > 0) {
+                toast(`⚠️ ${invalidFiles.length} file(s) skipped: ${invalidFiles.join(', ')}`, 'warning');
+            }
+
+            if (validFiles.length === 0) {
+                toast('⚠️ No valid files to upload.', 'error');
+                return;
+            }
+
+            // Update the input's files
+            const dt = new DataTransfer();
+            validFiles.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+
+            // Update preview
+            updatePreview(fileId, dt.files);
+
+            // Trigger change event
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+
+            toast(`✅ ${validFiles.length} file(s) ready to upload!`, 'success');
+            playSound('success');
+        }
+
+        // --- Update preview list ---
+        function updatePreview(fileId, files) {
+            const entry = fileInputMap.get(fileId);
+            if (!entry) return;
+
+            const { previewList } = entry;
+            if (!previewList) return;
+
+            previewList.innerHTML = '';
+            if (files.length === 0) return;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const item = document.createElement('div');
+                item.className = 'file-preview-item';
+                const icon = getFileIcon(file.type);
+                item.innerHTML = `
+                    <span class="file-icon">${icon}</span>
+                    <span class="name" title="${file.name}">${file.name}</span>
+                    <span class="size">${formatSize(file.size)}</span>
+                    <button class="remove-btn" data-index="${i}" title="Remove">✕</button>
+                `;
+                // Remove button
+                const removeBtn = item.querySelector('.remove-btn');
+                removeBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const idx = parseInt(this.dataset.index);
+                    const input = entry.input;
+                    if (input._removeFile) {
+                        input._removeFile(idx);
+                    } else {
+                        // Fallback: manually remove
+                        const dt = new DataTransfer();
+                        const currentFiles = input.files;
+                        for (let j = 0; j < currentFiles.length; j++) {
+                            if (j !== idx) dt.items.add(currentFiles[j]);
+                        }
+                        input.files = dt.files;
+                        if (dt.files.length > 0) {
+                            updatePreview(fileId, dt.files);
+                        } else {
+                            clearPreview(fileId);
+                        }
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+                previewList.appendChild(item);
+            }
+
+            // Update the drop text to show files selected
+            const wrapper = entry.wrapper;
+            const dropText = wrapper.querySelector('.drop-text');
+            if (dropText) {
+                if (files.length > 0) {
+                    dropText.innerHTML = `
+                        <span class="icon">✅</span>
+                        <span class="action">${files.length} file(s) selected</span>
+                        <span class="sub">Click to change or drop more</span>
+                    `;
+                } else {
+                    dropText.innerHTML = `
+                        <span class="icon">📤</span>
+                        <span class="action">Drop files here</span>
+                        <span class="sub">or click to browse</span>
+                    `;
+                }
+            }
+        }
+
+        // --- Clear preview ---
+        function clearPreview(fileId) {
+            const entry = fileInputMap.get(fileId);
+            if (!entry) return;
+            const { previewList, wrapper } = entry;
+            if (previewList) previewList.innerHTML = '';
+            const dropText = wrapper.querySelector('.drop-text');
+            if (dropText) {
+                dropText.innerHTML = `
+                    <span class="icon">📤</span>
+                    <span class="action">Drop files here</span>
+                    <span class="sub">or click to browse</span>
+                `;
+            }
+        }
+
+        // --- Scan for file inputs and enhance them ---
+        function enhanceAllFileInputs() {
+            // Wait for DOM to be ready
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('input[type="file"]');
+                inputs.forEach(input => {
+                    // Skip if already enhanced
+                    if (input.dataset.draggable === 'true') return;
+                    // Skip if in a modal that's not visible (will be enhanced when modal opens)
+                    enhanceFileInput(input);
+                });
+            }, 100);
+        }
+
+        // --- MutationObserver to catch dynamically added file inputs ---
+        let observer = null;
+
+        function startObserving() {
+            if (observer) return;
+            observer = new MutationObserver(function(mutations) {
+                let shouldScan = false;
+                for (const mutation of mutations) {
+                    for (const node of mutation.addedNodes) {
+                        if (node.nodeType === 1) {
+                            // Check if node or descendants contain file inputs
+                            if (node.querySelector && node.querySelector('input[type="file"]')) {
+                                shouldScan = true;
+                                break;
+                            }
+                            if (node.tagName === 'INPUT' && node.type === 'file') {
+                                shouldScan = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (shouldScan) break;
+                }
+                if (shouldScan) {
+                    setTimeout(enhanceAllFileInputs, 50);
+                }
+            });
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+            });
+        }
+
+        // --- Override openModal to enhance file inputs in modals ---
+        const originalOpenModal = window.openModal;
+        if (originalOpenModal) {
+            window.openModal = function(html) {
+                const result = originalOpenModal(html);
+                // After modal opens, enhance file inputs
+                setTimeout(() => {
+                    const modalContent = document.getElementById('modalContent');
+                    if (modalContent) {
+                        const fileInputs = modalContent.querySelectorAll('input[type="file"]');
+                        fileInputs.forEach(input => {
+                            if (input.dataset.draggable !== 'true') {
+                                enhanceFileInput(input);
+                            }
+                        });
+                    }
+                }, 50);
+                return result;
+            };
+        }
+
+        // --- Initialize ---
+        function initDragDrop() {
+            enhanceAllFileInputs();
+            startObserving();
+
+            // Also enhance when any modal opens (already handled above)
+            // Also enhance when navigating pages
+            const originalRenderPage = window.renderPage;
+            if (originalRenderPage) {
+                window.renderPage = function(page) {
+                    const result = originalRenderPage(page);
+                    setTimeout(enhanceAllFileInputs, 200);
+                    return result;
+                };
+            }
+
+            console.log('✅ Drag & Drop file upload system initialized!');
+            console.log('📤 Drop files anywhere on the drop zones.');
+        }
+
+        // --- Run on load ---
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDragDrop);
+        } else {
+            initDragDrop();
+        }
+
+    })();
+</script>
 </body>
 </html>
