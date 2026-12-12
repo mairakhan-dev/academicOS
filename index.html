@@ -9609,5 +9609,215 @@
 
     })();
 </script>
+    <script>
+    // ================================================================
+//  BULK TIMETABLE IMPORT — self-contained add-on
+// ================================================================
+
+(function () {
+    // ---- Day map ----
+    const DAY_MAP = {
+        sun: 0, sunday: 0,
+        mon: 1, monday: 1,
+        tue: 2, tues: 2, tuesday: 2,
+        wed: 3, wednesday: 3,
+        thu: 4, thur: 4, thurs: 4, thursday: 4,
+        fri: 5, friday: 5,
+        sat: 6, saturday: 6
+    };
+
+    function parseSlots(raw) {
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const out = [], errors = [];
+        lines.forEach((line, i) => {
+            const parts = line.split(/\s*[|,\t]\s*/).map(p => p.trim());
+            if (parts.length < 3) {
+                errors.push(`Line ${i + 1}: need at least Day | Time | Subject`);
+                return;
+            }
+            const day = DAY_MAP[parts[0].toLowerCase()];
+            if (day === undefined) {
+                errors.push(`Line ${i + 1}: unknown day "${parts[0]}"`);
+                return;
+            }
+            const time = parts[1], subject = parts[2], method = parts[3] || 'Study';
+            if (!time || !subject) {
+                errors.push(`Line ${i + 1}: time/subject missing`);
+                return;
+            }
+            out.push({ day, time, subject, method });
+        });
+        return { slots: out, errors };
+    }
+
+    // ---- Bulk paste modal ----
+    window.showBulkTimetableImport = function () {
+        openModal(`
+      <div class="modal-title">📥 Bulk Add Timetable Slots</div>
+      <div class="modal-sub">Paste many slots at once. One per line: <code>Day | Time | Subject | Method</code></div>
+
+      <div class="form-group">
+        <label>Paste slots (one per line)</label>
+        <textarea id="bulkTTText" rows="8" placeholder="Monday | 09:00-10:00 | Mathematics | Past Papers
+Monday | 10:15-11:15 | Economics | Notes
+Tuesday | 09:00-10:00 | Physics | Revision
+Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
+      </div>
+
+      <div class="text-xs text-muted" style="margin-bottom:0.6rem;">
+        Day names: Mon/Monday, Tue/Tuesday, etc. Method is optional.
+        Use <code>|</code>, commas, or tabs as separators.
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-outline" onclick="showTimetableGenerator()">⚡ Quick Generate Week</button>
+        <button class="btn btn-primary" onclick="processBulkTimetable()">Import Slots</button>
+      </div>
+    `);
+        document.getElementById('bulkTTText').focus();
+    };
+
+    window.processBulkTimetable = function () {
+        const raw = document.getElementById('bulkTTText').value.trim();
+        if (!raw) { toast('Paste some slots first.', 'error'); return; }
+
+        const { slots, errors } = parseSlots(raw);
+        if (!slots.length) {
+            toast('No valid slots found. Check the format.', 'error');
+            if (errors.length) console.warn('Bulk import errors:', errors);
+            return;
+        }
+
+        let added = 0, skipped = 0;
+        slots.forEach(s => {
+            const dup = data.timetable.find(t => t.day === s.day && t.time === s.time && t.subject === s.subject);
+            if (dup) { skipped++; return; }
+            data.timetable.push({ id: genId(), day: s.day, time: s.time, subject: s.subject, method: s.method, checked: {} });
+            added++;
+        });
+
+        if (saveData()) {
+            closeModal();
+            toast(`✅ Added ${added} slot${added !== 1 ? 's' : ''}${skipped ? ` · skipped ${skipped} duplicate(s)` : ''}`, 'success');
+            if (errors.length) console.warn('Bulk import warnings:', errors);
+            renderPage('timetable');
+        }
+    };
+
+    // ---- Quick week generator ----
+    window.showTimetableGenerator = function () {
+        openModal(`
+      <div class="modal-title">⚡ Quick Generate Week</div>
+      <div class="modal-sub">Creates the same daily schedule for the days you pick.</div>
+
+      <div class="form-group">
+        <label>Apply to days</label>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => {
+            const idx = [1, 2, 3, 4, 5, 6, 0][i];
+            return `<label style="display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;">
+              <input type="checkbox" class="genDay" value="${idx}" ${idx >= 1 && idx <= 5 ? 'checked' : ''} style="width:auto;accent-color:var(--royal-purple);" /> ${d}
+            </label>`;
+        }).join('')}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Schedule (one per line: Time | Subject | Method)</label>
+        <textarea id="genTTLines" rows="6" placeholder="09:00-10:00 | Mathematics | Past Papers
+10:15-11:15 | Economics | Notes
+11:30-12:30 | Physics | Revision"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="generateTimetableWeek()">Generate</button>
+      </div>
+    `);
+    };
+
+    window.generateTimetableWeek = function () {
+        const days = [...document.querySelectorAll('.genDay:checked')].map(c => parseInt(c.value));
+        if (!days.length) { toast('Pick at least one day.', 'error'); return; }
+
+        const raw = document.getElementById('genTTLines').value.trim();
+        if (!raw) { toast('Add some time slots.', 'error'); return; }
+
+        const rows = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+            const p = l.split(/\s*[|,\t]\s*/).map(x => x.trim());
+            return { time: p[0], subject: p[1], method: p[2] || 'Study' };
+        }).filter(r => r.time && r.subject);
+
+        if (!rows.length) { toast('No valid rows found.', 'error'); return; }
+
+        let added = 0;
+        days.forEach(day => {
+            rows.forEach(r => {
+                const dup = data.timetable.find(t => t.day === day && t.time === r.time && t.subject === r.subject);
+                if (!dup) {
+                    data.timetable.push({ id: genId(), day, time: r.time, subject: r.subject, method: r.method, checked: {} });
+                    added++;
+                }
+            });
+        });
+
+        if (saveData()) {
+            closeModal();
+            toast(`✅ Generated ${added} slot${added !== 1 ? 's' : ''}`, 'success');
+            renderPage('timetable');
+        }
+    };
+
+    // ---- CSV file import ----
+    window.showCSVImport = function () {
+        openModal(`
+      <div class="modal-title">📄 Import Timetable CSV</div>
+      <div class="modal-sub">File columns: Day, Time, Subject, Method (header optional)</div>
+      <div class="form-group">
+        <input type="file" id="ttCsvInput" accept=".csv,.txt" />
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="importTimetableCSV()">Import</button>
+      </div>
+    `);
+    };
+
+    window.importTimetableCSV = function () {
+        const file = document.getElementById('ttCsvInput').files[0];
+        if (!file) { toast('Choose a file.', 'error'); return; }
+        const reader = new FileReader();
+        reader.onload = e => {
+            let lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length && /^\s*day\s*[,\t]/i.test(lines[0])) lines = lines.slice(1);
+            closeModal();
+            showBulkTimetableImport();
+            setTimeout(() => {
+                const ta = document.getElementById('bulkTTText');
+                if (ta) ta.value = lines.join('\n');
+            }, 60);
+        };
+        reader.readAsText(file);
+    };
+
+    // ---- Inject buttons into the timetable page header ----
+    // Overrides renderTimetable so no manual edit is needed.
+    const _origRenderTimetable = window.renderTimetable;
+    window.renderTimetable = function () {
+        let html = _origRenderTimetable.apply(this, arguments);
+        // Replace the single "Add Slot" button with a button group
+        html = html.replace(
+            /<button class="btn btn-primary" onclick="showAddTimetableSlot\(\)">\+ Add Slot<\/button>/,
+            `<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+         <button class="btn btn-outline" onclick="showBulkTimetableImport()">📥 Bulk Import</button>
+         <button class="btn btn-outline" onclick="showCSVImport()">📄 CSV</button>
+         <button class="btn btn-primary" onclick="showAddTimetableSlot()">+ Add Slot</button>
+       </div>`
+        );
+        return html;
+    };
+})();
+        </script>
 </body>
 </html>
