@@ -9819,5 +9819,199 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
     };
 })();
         </script>
+    <script>
+    // ================================================================
+//  RECOVERY CODE — compact password-style backup/restore add-on
+// ================================================================
+
+(function () {
+    // ---- helpers: bytes <-> base64url ----
+    function bytesToB64url(bytes) {
+        let bin = '';
+        bytes.forEach(b => bin += String.fromCharCode(b));
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64urlToBytes(str) {
+        str = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (str.length % 4) str += '=';
+        const bin = atob(str);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+    }
+
+    // ---- compress + encode a JS object into a recovery code ----
+    async function encodeRecoveryCode(obj) {
+        const json = JSON.stringify(obj);
+        const raw = new TextEncoder().encode(json);
+        // gzip via CompressionStream where available, else raw
+        let packed = raw;
+        if (typeof CompressionStream !== 'undefined') {
+            const cs = new CompressionStream('gzip');
+            const writer = cs.writable.getWriter();
+            writer.write(raw);
+            writer.close();
+            packed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        }
+        return bytesToB64url(packed);
+    }
+
+    async function decodeRecoveryCode(code) {
+        const bytes = b64urlToBytes(code.replace(/\s+/g, ''));
+        let unpacked = bytes;
+        if (typeof DecompressionStream !== 'undefined') {
+            try {
+                const ds = new DecompressionStream('gzip');
+                const writer = ds.writable.getWriter();
+                writer.write(bytes);
+                writer.close();
+                unpacked = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+            } catch (_) { /* not gzipped, use raw */ }
+        }
+        const json = new TextDecoder().decode(unpacked);
+        return JSON.parse(json);
+    }
+
+    // ---- pretty formatting: split into password-like groups ----
+    function formatCode(b64) {
+        // chunk into 4-char groups with a prefix
+        const chunks = b64.match(/.{1,4}/g) || [b64];
+        return 'OLEV-' + chunks.join('-');
+    }
+    function stripCode(formatted) {
+        return formatted.replace(/^OLEV-/i, '').replace(/-/g, '');
+    }
+
+    // ---- copy helper ----
+    async function copyText(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            toast('📋 Copied to clipboard', 'success');
+        } catch (_) {
+            // fallback
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            toast('📋 Copied', 'success');
+        }
+    }
+
+    // ---- generate recovery code modal ----
+    window.showRecoveryCode = async function () {
+        openModal(`<div class="modal-title">🔑 Recovery Code</div><div class="modal-sub">Generating…</div>`);
+        try {
+            const b64 = await encodeRecoveryCode(data);
+            const formatted = formatCode(b64);
+            openModal(`
+        <div class="modal-title">🔑 Recovery Code</div>
+        <div class="modal-sub">Save this code somewhere safe. Use it to restore all your data.</div>
+
+        <div class="form-group">
+          <label>Your recovery code</label>
+          <textarea id="recoveryCodeOut" rows="5" readonly style="font-family:monospace;font-size:0.85rem;">${formatted}</textarea>
+        </div>
+
+        <div class="text-xs text-muted" style="margin-bottom:0.6rem;">
+          Length: ${formatted.length} chars · ${(new Blob([JSON.stringify(data)]).size / 1024).toFixed(1)} KB of data compressed.
+          Treat it like a password — anyone with it can restore your data.
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" onclick="closeModal()">Close</button>
+          <button class="btn btn-outline" onclick="copyRecoveryCode()">📋 Copy</button>
+          <button class="btn btn-primary" onclick="document.getElementById('recoveryCodeOut').select();document.execCommand('copy');toast('📋 Copied','success');">Copy & Close</button>
+        </div>
+      `);
+        } catch (e) {
+            console.error(e);
+            toast('Could not generate code: ' + e.message, 'error');
+            closeModal();
+        }
+    };
+
+    window.copyRecoveryCode = function () {
+        const ta = document.getElementById('recoveryCodeOut');
+        if (ta) copyText(ta.value);
+    };
+
+    // ---- restore from recovery code modal ----
+    window.showRestoreFromCode = function () {
+        openModal(`
+      <div class="modal-title">🔓 Restore from Recovery Code</div>
+      <div class="modal-sub">Paste your code below. This replaces all current data.</div>
+
+      <div class="form-group">
+        <label>Recovery code</label>
+        <textarea id="recoveryCodeIn" rows="5" placeholder="OLEV-XXXX-XXXX-XXXX…" style="font-family:monospace;font-size:0.85rem;"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="restoreFromCode()">Restore Data</button>
+      </div>
+    `);
+        document.getElementById('recoveryCodeIn').focus();
+    };
+
+    window.restoreFromCode = async function () {
+        const raw = document.getElementById('recoveryCodeIn').value.trim();
+        if (!raw) { toast('Paste a code first.', 'error'); return; }
+        if (!confirm('This will REPLACE all current data with the backup. Continue?')) return;
+
+        try {
+            const restored = await decodeRecoveryCode(stripCode(raw));
+            if (!restored || !restored.subjects) {
+                toast('Invalid recovery code.', 'error');
+                return;
+            }
+            // merge with defaults so new fields don't break
+            const def = getDefaultData();
+            for (const k in def) if (!(k in restored)) restored[k] = def[k];
+
+            data = restored;
+            if (saveData()) {
+                closeModal();
+                toast('✅ Data restored', 'success');
+                navigate('dashboard');
+            }
+        } catch (e) {
+            console.error(e);
+            toast('Could not read that code. Check for missing characters.', 'error');
+        }
+    };
+
+    // ---- patch Settings page to add the two buttons ----
+    const _origRenderSettings = window.renderSettings;
+    window.renderSettings = function () {
+        let html = _origRenderSettings.apply(this, arguments);
+
+        // Insert a new card right before the "Storage Manager" card
+        const anchor = '<div class="card mt-2">\n              <div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>';
+        const card = `
+      <div class="card mt-2">
+        <div style="font-weight:600;margin-bottom:0.5rem;">🔑 Recovery Code</div>
+        <div class="text-sm text-muted" style="margin-bottom:0.6rem;">
+          Generate a short password-like code to back up everything, or restore from one you saved earlier.
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="showRecoveryCode()">🔑 Generate Code</button>
+          <button class="btn btn-outline btn-sm" onclick="showRestoreFromCode()">🔓 Restore from Code</button>
+        </div>
+      </div>
+      `;
+
+        if (html.includes(anchor)) {
+            html = html.replace(anchor, card + anchor);
+        } else {
+            // fallback: just append before closing of page
+            html += card;
+        }
+        return html;
+    };
+})();
+            </script>
 </body>
 </html>
