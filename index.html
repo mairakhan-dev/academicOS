@@ -9819,159 +9819,242 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
     };
 })();
 
-// ================================================================
-//  PASSWORD LOGIN — clean, no recovery code
-// ================================================================
-
+<!-- ============================================================ -->
+<!--  PASSWORD SYSTEM — complete replacement, paste before </body> -->
+<!-- ============================================================ -->
+<script>
 (function () {
-    function bytesToB64url(bytes) {
-        let bin = '';
-        bytes.forEach(b => bin += String.fromCharCode(b));
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
+    'use strict';
 
+    const PW_KEY  = 'olevel_cc_password_hash';
+    const UNLOCK  = 'olevel_unlocked';
+    const DAY     = 0; // session-based (0 = per tab)
+
+    // ---------- hash ----------
     async function sha256(str) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return bytesToB64url(new Uint8Array(buf));
+        let bin = '';
+        new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    const hasPw = () => !!localStorage.getItem(PW_KEY);
+    const isUnlocked = () => sessionStorage.getItem(UNLOCK) === '1';
+
+    // ============================================================
+    //  LOGIN SCREEN
+    // ============================================================
+    function showLoginScreen() {
+        if (document.getElementById('pwLoginOverlay')) return;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'pwLoginOverlay';
+        overlay.innerHTML = `
+          <div style="position:fixed;inset:0;z-index:999999;background:linear-gradient(135deg,#f8f6fc,#ede6f6);display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;padding:1rem;">
+            <div style="background:#fff;padding:2.4rem 2.6rem;border-radius:18px;box-shadow:0 16px 60px rgba(74,44,110,0.22);text-align:center;max-width:400px;width:100%;">
+              <div style="font-size:2.6rem;margin-bottom:0.4rem;">⚡</div>
+              <div style="font-size:1.4rem;font-weight:700;color:#4a2c6e;font-style:italic;margin-bottom:0.3rem;">O-LEVEL Command Center</div>
+              <div style="font-size:0.9rem;color:#8f8aa8;margin-bottom:1.6rem;">Enter your password to continue</div>
+              <input id="pwLoginInput" type="password" placeholder="Password" autocomplete="current-password"
+                style="width:100%;padding:0.9rem 1rem;border:1.5px solid #e4dfee;border-radius:10px;font-size:1rem;margin-bottom:0.8rem;box-sizing:border-box;font-family:inherit;outline:none;" />
+              <button id="pwLoginBtn"
+                style="width:100%;padding:0.9rem;background:linear-gradient(135deg,#4a2c6e,#8a5fc4);color:#fff;border:none;border-radius:10px;font-weight:600;font-size:1rem;cursor:pointer;font-family:inherit;">
+                🔓 Unlock
+              </button>
+              <div id="pwLoginErr" style="color:#e74c4c;font-size:0.9rem;margin-top:0.8rem;min-height:1.3em;"></div>
+            </div>
+          </div>`;
+        document.body.appendChild(overlay);
+
+        const input = document.getElementById('pwLoginInput');
+        const btn   = document.getElementById('pwLoginBtn');
+        const err   = document.getElementById('pwLoginErr');
+
+        async function attempt() {
+            err.textContent = '';
+            const v = input.value;
+            if (!v) { err.textContent = 'Enter a password.'; return; }
+            if (await sha256(v) === localStorage.getItem(PW_KEY)) {
+                sessionStorage.setItem(UNLOCK, '1');
+                overlay.remove();
+            } else {
+                err.textContent = '❌ Wrong password. Try again.';
+                input.value = '';
+                input.focus();
+            }
+        }
+        btn.addEventListener('click', attempt);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
+        setTimeout(() => input.focus(), 80);
     }
 
-    const PW_KEY = 'olevel_cc_password_hash';
+    // ============================================================
+    //  PUBLIC API (called from Settings)
+    // ============================================================
+    window.hasPassword = hasPw;
 
-    window.hasPassword = function () {
-        return !!localStorage.getItem(PW_KEY);
-    };
-
-    // ---------- set password ----------
     window.showSetPassword = function () {
         openModal(`
-      <div class="modal-title">🔒 Set Password</div>
-      <div class="modal-sub">This password unlocks the app. You'll need it every time you open it.</div>
-      <div class="form-group"><label>New password</label><input id="pwNew" type="password" autofocus /></div>
-      <div class="form-group"><label>Confirm password</label><input id="pwConfirm" type="password" /></div>
-      <div class="form-actions">
-        <button class="btn" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="setPassword()">Save Password</button>
-      </div>
-    `);
-        document.getElementById('pwNew').focus();
+          <div class="modal-title">🔒 Set Password</div>
+          <div class="modal-sub">This password will be required every time you open the app.</div>
+          <div class="form-group"><label>New password</label><input id="pwNew" type="password" autofocus /></div>
+          <div class="form-group"><label>Confirm password</label><input id="pwConfirm" type="password" /></div>
+          <div class="form-actions">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="window.__saveNewPassword()">Save Password</button>
+          </div>
+        `);
+        setTimeout(() => document.getElementById('pwNew').focus(), 60);
     };
 
-    window.setPassword = async function () {
-        const pw1 = document.getElementById('pwNew').value;
-        const pw2 = document.getElementById('pwConfirm').value;
-        if (pw1.length < 4) { toast('Password must be at least 4 characters.', 'error'); return; }
-        if (pw1 !== pw2) { toast('Passwords do not match.', 'error'); return; }
-        localStorage.setItem(PW_KEY, await sha256(pw1));
-        sessionStorage.setItem('olevel_unlocked', '1');
+    window.__saveNewPassword = async function () {
+        const a = document.getElementById('pwNew').value;
+        const b = document.getElementById('pwConfirm').value;
+        if (a.length < 4) { toast('Password must be at least 4 characters.', 'error'); return; }
+        if (a !== b) { toast('Passwords do not match.', 'error'); return; }
+        localStorage.setItem(PW_KEY, await sha256(a));
+        sessionStorage.setItem(UNLOCK, '1');
         closeModal();
-        toast('🔒 Password set — app will lock on next open', 'success');
+        toast('🔒 Password set', 'success');
         renderPage('settings');
     };
 
-    // ---------- change password ----------
     window.changePassword = function () {
-        if (!hasPassword()) { showSetPassword(); return; }
+        if (!hasPw()) { showSetPassword(); return; }
         openModal(`
-      <div class="modal-title">🔒 Change Password</div>
-      <div class="form-group"><label>Current password</label><input id="pwCur" type="password" /></div>
-      <div class="form-group"><label>New password</label><input id="pwNew2" type="password" /></div>
-      <div class="form-group"><label>Confirm new password</label><input id="pwNew2c" type="password" /></div>
-      <div class="form-actions">
-        <button class="btn" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="commitPasswordChange()">Save</button>
-      </div>
-    `);
+          <div class="modal-title">🔒 Change Password</div>
+          <div class="form-group"><label>Current password</label><input id="pwCur" type="password" /></div>
+          <div class="form-group"><label>New password</label><input id="pwNew2" type="password" /></div>
+          <div class="form-group"><label>Confirm new password</label><input id="pwNew2c" type="password" /></div>
+          <div class="form-actions">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="window.__commitChangePassword()">Save</button>
+          </div>
+        `);
     };
 
-    window.commitPasswordChange = async function () {
+    window.__commitChangePassword = async function () {
         const cur = document.getElementById('pwCur').value;
-        const nw = document.getElementById('pwNew2').value;
-        const nwc = document.getElementById('pwNew2c').value;
+        const a = document.getElementById('pwNew2').value;
+        const b = document.getElementById('pwNew2c').value;
         if (await sha256(cur) !== localStorage.getItem(PW_KEY)) { toast('Current password is wrong.', 'error'); return; }
-        if (nw.length < 4) { toast('New password too short.', 'error'); return; }
-        if (nw !== nwc) { toast('New passwords do not match.', 'error'); return; }
-        localStorage.setItem(PW_KEY, await sha256(nw));
+        if (a.length < 4) { toast('New password too short.', 'error'); return; }
+        if (a !== b) { toast('New passwords do not match.', 'error'); return; }
+        localStorage.setItem(PW_KEY, await sha256(a));
         closeModal();
         toast('🔒 Password changed', 'success');
     };
 
-    // ---------- remove password ----------
     window.removePassword = function () {
-        if (!hasPassword()) { toast('No password set.', 'info'); return; }
+        if (!hasPw()) { toast('No password set.', 'info'); return; }
         openModal(`
-      <div class="modal-title">🔓 Remove Password</div>
-      <div class="modal-sub">The app will no longer ask for a password on open.</div>
-      <div class="form-group"><label>Enter current password</label><input id="pwRemove" type="password" /></div>
-      <div class="form-actions">
-        <button class="btn" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-danger" onclick="commitRemovePassword()">Remove Password</button>
-      </div>
-    `);
+          <div class="modal-title">🔓 Remove Password</div>
+          <div class="modal-sub">The app will no longer ask for a password on open.</div>
+          <div class="form-group"><label>Current password</label><input id="pwRemove" type="password" /></div>
+          <div class="form-actions">
+            <button class="btn" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="window.__commitRemovePassword()">Remove</button>
+          </div>
+        `);
     };
 
-    window.commitRemovePassword = async function () {
+    window.__commitRemovePassword = async function () {
         const cur = document.getElementById('pwRemove').value;
         if (await sha256(cur) !== localStorage.getItem(PW_KEY)) { toast('Wrong password.', 'error'); return; }
         localStorage.removeItem(PW_KEY);
-        sessionStorage.removeItem('olevel_unlocked');
+        sessionStorage.removeItem(UNLOCK);
         closeModal();
         toast('🔓 Password removed', 'info');
         renderPage('settings');
     };
 
-    // ---------- lock now ----------
     window.lockApp = function () {
-        if (!hasPassword()) { toast('Set a password first.', 'error'); return; }
-        sessionStorage.removeItem('olevel_unlocked');
-        location.reload();
+        if (!hasPw()) { toast('Set a password first.', 'error'); return; }
+        sessionStorage.removeItem(UNLOCK);
+        showLoginScreen();
     };
 
-    // ---------- patch Settings: remove ALL old export/recovery stuff ----------
+    // ============================================================
+    //  NUKE every old recovery-code / export-import function
+    // ============================================================
+    window.showRecoveryCode      = undefined;
+    window.copyRecoveryCode      = undefined;
+    window.showRestoreFromCode   = undefined;
+    window.restoreFromCode       = undefined;
+    window.exportData            = undefined;
+    window.importData            = undefined;
+
+    // ============================================================
+    //  PATCH renderSettings — remove old stuff, add Security card
+    // ============================================================
     const _origRenderSettings = window.renderSettings;
     window.renderSettings = function () {
-        let html = _origRenderSettings.apply(this, arguments);
+        let html = _origRenderSettings ? _origRenderSettings.apply(this, arguments) : '';
 
-        // Strip old Export / Import JSON buttons + file input
+        // 1) Strip Export / Import buttons + file input
         html = html.replace(
-            /<button class="btn btn-sm btn-outline" onclick="exportData\(\)">[\s\S]*?<\/button>\s*<button class="btn btn-sm btn-outline" onclick="document\.getElementById\('importInput'\)\.click\(\)">[\s\S]*?<\/button>\s*<input type="file" id="importInput"[^>]*\/?>/g,
+            /<button class="btn btn-sm btn-outline" onclick="exportData\(\)">[\s\S]*?<\/button>\s*<button class="btn btn-sm btn-outline" onclick="document\.getElementById\('importInput'\)\.click\(\)">[\s\S]*?<\/button>\s*<input type="file" id="importInput"[^>]*>/g,
             ''
         );
 
-        // Strip ANY recovery-code card that may have been injected before
+        // 2) Strip any Recovery Code card
         html = html.replace(
             /<div class="card mt-2">\s*<div style="font-weight:600;margin-bottom:0\.5rem;">🔑 Recovery Code<\/div>[\s\S]*?<\/div>\s*<\/div>/g,
             ''
         );
 
-        // Build security card (password only)
-        const pwBtn = hasPassword()
+        // 3) Strip any leftover "Restore from Code" button
+        html = html.replace(
+            /<button[^>]*onclick="showRestoreFromCode\(\)"[^>]*>[\s\S]*?<\/button>/g,
+            ''
+        );
+
+        // 4) Build Security card
+        const buttons = hasPw()
             ? `<button class="btn btn-sm btn-outline" onclick="changePassword()">🔒 Change Password</button>
-         <button class="btn btn-sm btn-danger" onclick="removePassword()">Remove Password</button>
-         <button class="btn btn-sm btn-ghost" onclick="lockApp()">🔐 Lock App</button>`
+               <button class="btn btn-sm btn-danger" onclick="removePassword()">Remove Password</button>
+               <button class="btn btn-sm btn-ghost" onclick="lockApp()">🔐 Lock App</button>`
             : `<button class="btn btn-sm btn-primary" onclick="showSetPassword()">🔒 Set Password</button>`;
 
-        const card = `
-      <div class="card mt-2">
-        <div style="font-weight:600;margin-bottom:0.5rem;">🔒 Security</div>
-        <div class="text-sm text-muted" style="margin-bottom:0.6rem;">
-          ${hasPassword() ? 'Password is set. You will be asked for it every time you open the app.' : 'No password set. Set one to lock the app.'}
-        </div>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          ${pwBtn}
-        </div>
-      </div>`;
+        const securityCard = `
+          <div class="card mt-2">
+            <div style="font-weight:600;margin-bottom:0.5rem;">🔒 Security</div>
+            <div class="text-sm text-muted" style="margin-bottom:0.6rem;">
+              ${hasPw()
+                ? 'Password is set. You will be asked for it every time you open the app.'
+                : 'No password set. Set one to lock the app with a password.'}
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">${buttons}</div>
+          </div>`;
 
-        // insert before Storage Manager
+        // 5) Insert before Storage Manager card, or append at end
         const anchor = /<div class="card mt-2">\s*<div style="font-weight:600;margin-bottom:0\.5rem;">💾 Storage Manager<\/div>/;
         if (anchor.test(html)) {
-            html = html.replace(anchor, card + '<div class="card mt-2"><div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>');
+            html = html.replace(anchor,
+                securityCard + '<div class="card mt-2"><div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>'
+            );
         } else {
-            html += card;
+            html += securityCard;
         }
 
         return html;
     };
+
+    // ============================================================
+    //  BOOT — show login on load if password exists
+    // ============================================================
+    function boot() {
+        if (!hasPw()) return;               // no password → no lock
+        if (isUnlocked()) return;           // already unlocked this session
+        showLoginScreen();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
 })();
+</script>
         </script>
 
 </body>
