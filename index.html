@@ -1011,6 +1011,154 @@ $('#fab').onclick=()=>{
 
 // First-paint lock check
 if(localStorage.getItem('olcc_pw'))lockShow();
+<!-- ===== LOGIN OVERLAY — add this right before </body> ===== -->
+</script>
+
+<style>
+#loginOverlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;background:rgba(15,10,20,.65);backdrop-filter:blur(18px);font-family:'Inter',sans-serif;padding:1rem}
+#loginOverlay.open{display:flex!important}
+#loginOverlay .login-card{background:#fff;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);padding:2.5rem 2rem;width:min(380px,92vw);text-align:center;display:flex;flex-direction:column;gap:1rem}
+#loginOverlay[data-theme="dark"] .login-card,
+html[data-theme="dark"] #loginOverlay .login-card{background:#201A28;color:#EFEAF6}
+#loginOverlay .login-mark{width:52px;height:52px;margin:0 auto;border-radius:12px;background:linear-gradient(135deg,#6B21A8,#F59E0B);display:grid;place-items:center;color:#fff;font-family:'Playfair Display',serif;font-weight:700;font-size:1.4rem}
+#loginOverlay h2{font-family:'Playfair Display',serif;font-size:1.15rem;margin:0}
+#loginOverlay p{font-size:.85rem;color:#6B647F;margin:0}
+html[data-theme="dark"] #loginOverlay p{color:#A79CBB}
+#loginOverlay input{padding:.75rem .9rem;border:1px solid #E4DEF0;border-radius:10px;text-align:center;font-size:.95rem;background:#F7F5FB;outline:none;color:inherit}
+html[data-theme="dark"] #loginOverlay input{background:#151119;border-color:#372D45;color:#EFEAF6}
+#loginOverlay input:focus{border-color:#6B21A8;box-shadow:0 0 0 3px rgba(107,33,168,.15)}
+#loginOverlay .login-btn{background:#6B21A8;color:#fff;border:none;border-radius:10px;padding:.75rem;font-weight:600;font-size:.95rem;cursor:pointer}
+#loginOverlay .login-btn:hover{background:#581c87}
+#loginOverlay .login-err{color:#B91C1C;font-size:.82rem;min-height:1.1em;font-weight:600}
+#loginOverlay .login-hint{font-size:.75rem;color:#6B647F;margin-top:4px}
+html[data-theme="dark"] #loginOverlay .login-hint{color:#A79CBB}
+</style>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-mark">O</div>
+    <h2>O-Level Command Center</h2>
+    <p>Enter your password to continue</p>
+    <input type="password" id="loginPw" placeholder="Password" autocomplete="current-password">
+    <div class="login-err" id="loginErr"></div>
+    <button class="login-btn" id="loginBtn">🔓 Unlock</button>
+    <div class="login-hint" id="loginHint"></div>
+  </div>
+</div>
+
+<script>
+/* ===== ROBUST LOGIN SYSTEM — self-contained, no deps on Part 1/2 ===== */
+(function(){
+  const PW_KEY='olcc_pw';
+  const UNLOCK='olcc_unlocked';
+
+  async function sha(t){
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+    return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  function hasPw(){return !!localStorage.getItem(PW_KEY)}
+
+  function showLogin(hint){
+    const ov=document.getElementById('loginOverlay');
+    if(!ov)return;
+    ov.classList.add('open');
+    const inp=document.getElementById('loginPw');
+    const err=document.getElementById('loginErr');
+    const h=document.getElementById('loginHint');
+    inp.value='';err.textContent='';
+    h.textContent=hint||'';
+    setTimeout(()=>inp.focus(),80);
+  }
+  function hideLogin(){
+    document.getElementById('loginOverlay').classList.remove('open');
+    document.getElementById('loginPw').value='';
+    document.getElementById('loginErr').textContent='';
+  }
+
+  async function tryUnlock(){
+    const v=document.getElementById('loginPw').value;
+    const err=document.getElementById('loginErr');
+    if(!v){err.textContent='Enter a password.';return}
+    const h=await sha(v);
+    if(h===localStorage.getItem(PW_KEY)){
+      sessionStorage.setItem(UNLOCK,'1');
+      hideLogin();
+    } else {
+      err.textContent='❌ Incorrect password.';
+      document.getElementById('loginPw').value='';
+      document.getElementById('loginPw').focus();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('loginBtn').onclick=tryUnlock;
+    document.getElementById('loginPw').addEventListener('keydown',e=>{
+      if(e.key==='Enter')tryUnlock();
+    });
+    // Show lock on load if a password exists and this session hasn't unlocked
+    if(hasPw() && sessionStorage.getItem(UNLOCK)!=='1') showLogin('This app is password-protected.');
+    // Expose to global scope so Settings buttons can call these
+    window.__lockShow=showLogin;
+    window.__lockHide=hideLogin;
+    window.__hasPw=hasPw;
+
+    // Patch Settings buttons to use this system
+    // Set Password
+    document.body.addEventListener('click',async function(e){
+      const btn=e.target.closest('#pwSet');
+      if(btn){
+        const a=document.getElementById('pwSet1'),b=document.getElementById('pwSet2');
+        const msg=document.getElementById('pwMsg');
+        if(!a||!b)return;
+        if(a.value.length<4){if(msg)msg.textContent='Password must be at least 4 characters.';return}
+        if(a.value!==b.value){if(msg)msg.textContent='Passwords do not match.';return}
+        localStorage.setItem(PW_KEY,await sha(a.value));
+        sessionStorage.setItem(UNLOCK,'1'); // don't lock immediately after setting
+        if(msg){msg.textContent='✓ Password set. You will be asked on next launch.';setTimeout(()=>msg.textContent='',4000)}
+        // Re-render settings to show "Change Password" UI
+        if(window.render)window.render();
+        // Show lock banner so user knows it works
+        showLogin('Password set — enter it now to confirm.');
+        sessionStorage.removeItem(UNLOCK);
+      }
+      // Change Password
+      const chg=e.target.closest('#pwChange');
+      if(chg){
+        const cur=document.getElementById('pwCur'),nw=document.getElementById('pwNew');
+        const msg=document.getElementById('pwMsg');
+        if(!cur||!nw)return;
+        if(await sha(cur.value)!==localStorage.getItem(PW_KEY)){if(msg)msg.textContent='Current password is incorrect.';return}
+        if(nw.value.length<4){if(msg)msg.textContent='New password must be at least 4 characters.';return}
+        localStorage.setItem(PW_KEY,await sha(nw.value));
+        if(msg){msg.textContent='✓ Password changed.';setTimeout(()=>msg.textContent='',4000)}
+        if(window.render)window.render();
+      }
+      // Remove Password
+      const rm=e.target.closest('#pwRemove');
+      if(rm){
+        const cur=document.getElementById('pwCur');
+        const msg=document.getElementById('pwMsg');
+        if(!cur)return;
+        if(await sha(cur.value)!==localStorage.getItem(PW_KEY)){if(msg)msg.textContent='Current password is incorrect.';return}
+        localStorage.removeItem(PW_KEY);
+        sessionStorage.removeItem(UNLOCK);
+        if(msg){msg.textContent='✓ Password removed.';setTimeout(()=>msg.textContent='',4000)}
+        if(window.render)window.render();
+      }
+      // Lock Now
+      const lock=e.target.closest('#lockNow');
+      if(lock){
+        sessionStorage.removeItem(UNLOCK);
+        showLogin();
+      }
+    });
+  });
+
+  // Also check on window load as a backstop (in case DOMContentLoaded already fired)
+  window.addEventListener('load',function(){
+    if(hasPw() && sessionStorage.getItem(UNLOCK)!=='1') showLogin();
+  });
+})();
 </script>
 </body>
 </html>
