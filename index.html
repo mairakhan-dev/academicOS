@@ -9,36 +9,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --color-primary:#6B21A8;
-  --color-primary-soft:rgba(107,33,168,.09);
-  --color-accent:#F59E0B;
-  --color-accent-soft:rgba(245,158,11,.12);
-  --color-bg:#F7F5FB;
-  --color-surface:#FFFFFF;
-  --color-surface-2:#F1EDF8;
-  --color-text:#211A30;
-  --color-text-2:#6B647F;
-  --color-border:#E4DEF0;
-  --color-success:#16803C;
-  --color-success-soft:rgba(22,128,60,.12);
-  --color-warn:#B45309;
-  --color-warn-soft:rgba(180,83,9,.13);
-  --color-danger:#B91C1C;
-  --color-danger-soft:rgba(185,28,28,.11);
-  --radius-s:8px; --radius-m:12px; --radius-l:18px;
-  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  --color-primary:#6B21A8;--color-primary-soft:rgba(107,33,168,.09);
+  --color-accent:#F59E0B;--color-accent-soft:rgba(245,158,11,.12);
+  --color-bg:#F7F5FB;--color-surface:#FFFFFF;--color-surface-2:#F1EDF8;
+  --color-text:#211A30;--color-text-2:#6B647F;--color-border:#E4DEF0;
+  --color-success:#16803C;--color-success-soft:rgba(22,128,60,.12);
+  --color-warn:#B45309;--color-warn-soft:rgba(180,83,9,.13);
+  --color-danger:#B91C1C;--color-danger-soft:rgba(185,28,28,.11);
+  --radius-s:8px;--radius-m:12px;--radius-l:18px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
   --shadow:0 1px 3px rgba(33,26,48,.07),0 4px 14px rgba(33,26,48,.06);
   --sidebar-w:260px;
 }
 [data-theme="dark"]{
-  --color-bg:#151119;
-  --color-surface:#201A28;
-  --color-surface-2:#2A2233;
-  --color-text:#EFEAF6;
-  --color-text-2:#A79CBB;
-  --color-border:#372D45;
-  --color-primary-soft:rgba(150,80,210,.16);
-  --color-accent-soft:rgba(245,158,11,.15);
+  --color-bg:#151119;--color-surface:#201A28;--color-surface-2:#2A2233;
+  --color-text:#EFEAF6;--color-text-2:#A79CBB;--color-border:#372D45;
+  --color-primary-soft:rgba(150,80,210,.16);--color-accent-soft:rgba(245,158,11,.15);
   --shadow:0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.3);
 }
 html{font-size:16px}
@@ -49,8 +35,6 @@ h1,h2,h3{font-family:'Playfair Display',serif;line-height:1.2}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:.92rem;color:var(--color-text)}
 ::selection{background:var(--color-primary);color:#fff}
-
-/* ===== Layout ===== */
 .app{display:flex;min-height:100vh}
 .sidebar{width:var(--sidebar-w);background:var(--color-surface);border-right:1px solid var(--color-border);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:50;transition:transform .25s ease,width .25s ease}
 .brand{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-5) var(--sp-4)}
@@ -73,8 +57,6 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-5)}
 .page-head h2{font-size:1.7rem}
 .page-head p{color:var(--color-text-2);font-size:.88rem;margin-top:2px}
-
-/* ===== Components ===== */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--radius-s);border:1px solid transparent;font-size:.87rem;font-weight:600;transition:transform .1s,box-shadow .15s,background .15s}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--color-primary);color:#fff}
@@ -94,8 +76,6 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .empty{padding:var(--sp-6);text-align:center;color:var(--color-text-2);font-size:.9rem}
 .chip-btn{padding:6px 13px;border-radius:99px;border:1px solid var(--color-border);background:var(--color-surface);font-size:.8rem;font-weight:600;color:var(--color-text-2)}
 .chip-btn.on{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
-
-/* ===== Dashboard ===== */
 .dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-4)}
 .widget{padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-3);transition:box-shadow .15s,transform .15s}
 .widget.dragging{opacity:.45;outline:2px dashed var(--color-primary)}
@@ -115,19 +95,15 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .mini-item{display:flex;justify-content:space-between;gap:var(--sp-2);padding:7px 10px;background:var(--color-surface-2);border-radius:var(--radius-s)}
 .bar{height:8px;border-radius:99px;background:var(--color-surface-2);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--color-primary);transition:width .4s ease}
-
-/* ===== Timetable ===== */
 .tt-wrap{overflow-x:auto;padding:var(--sp-2)}
 .tt-grid{display:grid;min-width:760px;gap:4px}
 .tt-cell{background:var(--color-surface-2);border-radius:var(--radius-s);padding:7px 9px;font-size:.8rem;min-height:52px}
 .tt-head{background:var(--color-primary);color:#fff;font-weight:700;text-align:center;padding:9px;font-size:.82rem;border-radius:var(--radius-s)}
 .tt-time{display:grid;place-items:center;font-size:.76rem;font-weight:600;color:var(--color-text-2);background:none}
-.class-chip{width:100%;text-align:left;border:none;border-radius:var(--radius-s);padding:9px 11px;color:#fff;font-size:.8rem;line-height:1.35;transition:transform .12s,box-shadow .12s;box-shadow:var(--shadow)}
+.class-chip{width:100%;text-align:left;border:none;border-radius:var(--radius-s);padding:9px 11px;color:#fff;font-size:.8rem;line-height:1.35;transition:transform .12s,box-shadow .12s;box-shadow:var(--shadow);margin-bottom:2px}
 .class-chip:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
 .class-chip b{display:block;font-size:.86rem}
 .class-chip small{opacity:.85;font-size:.7rem}
-
-/* ===== Tables ===== */
 .tbl{width:100%;border-collapse:collapse;font-size:.88rem}
 .tbl th{text-align:left;padding:10px 12px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-2);border-bottom:1px solid var(--color-border)}
 .tbl td{padding:11px 12px;border-bottom:1px solid var(--color-border)}
@@ -140,8 +116,6 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .pill.a{background:var(--color-warn-soft);color:var(--color-warn)}
 .pill.r{background:var(--color-danger-soft);color:var(--color-danger)}
 .pill.n{background:var(--color-surface-2);color:var(--color-text-2)}
-
-/* ===== Attendance / Tasks / Subjects ===== */
 .att-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-4);border-bottom:1px solid var(--color-border)}
 .att-row:last-child{border-bottom:none}
 .seg{display:flex;gap:0;border-radius:99px;overflow:hidden;border:1px solid var(--color-border)}
@@ -157,8 +131,6 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .overdue{background:var(--color-danger-soft)}
 .subject-card{padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-2)}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
-
-/* ===== Notes ===== */
 .notes-layout{display:grid;grid-template-columns:300px 1fr;gap:var(--sp-5)}
 .note-list-item{padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--color-border);cursor:pointer;border-left:3px solid transparent}
 .note-list-item:hover{background:var(--color-surface-2)}
@@ -170,30 +142,22 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .note-body{min-height:220px;padding:var(--sp-4);border:1px solid var(--color-border);border-radius:var(--radius-s);background:var(--color-bg);outline:none;font-size:.94rem}
 .note-body:focus{border-color:var(--color-primary)}
 .note-body ul{padding-left:1.4em;list-style:disc}
-
-/* ===== Flashcards ===== */
 .fc-stage{max-width:620px;margin:0 auto;text-align:center}
 .fc-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:var(--sp-7) var(--sp-6);min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:var(--sp-4);animation:fadein .25s ease}
 .fc-q{font-size:1.25rem;font-weight:600}
 .fc-a{font-size:1.05rem;color:var(--color-text-2);border-top:1px dashed var(--color-border);padding-top:var(--sp-4)}
 .rate-row{display:flex;gap:var(--sp-3);justify-content:center;margin-top:var(--sp-4)}
 .rate-row .btn{min-width:100px;justify-content:center}
-
-/* ===== Modal ===== */
 .modal-bg{position:fixed;inset:0;background:rgba(20,14,28,.5);backdrop-filter:blur(3px);z-index:900;display:none;align-items:center;justify-content:center;padding:var(--sp-4)}
 .modal-bg.open{display:flex}
 .modal{background:var(--color-surface);border-radius:var(--radius-l);box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(560px,100%);max-height:88vh;overflow-y:auto;padding:var(--sp-6);animation:fadein .2s ease}
 .modal h3{margin-bottom:var(--sp-4);font-size:1.25rem}
 .modal-actions{display:flex;justify-content:flex-end;gap:var(--sp-2);margin-top:var(--sp-5)}
-
-/* ===== Lock screen ===== */
 #lock{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(15,10,20,.55);backdrop-filter:blur(18px)}
 #lock.open{display:flex}
 .lock-card{background:var(--color-surface);border-radius:var(--radius-l);box-shadow:0 24px 70px rgba(0,0,0,.4);padding:var(--sp-7) var(--sp-6);width:min(380px,92vw);text-align:center;display:flex;flex-direction:column;gap:var(--sp-4)}
 .lock-card input{padding:11px 14px;border:1px solid var(--color-border);border-radius:var(--radius-s);text-align:center;background:var(--color-bg)}
 .lock-err{color:var(--color-danger);font-size:.82rem;min-height:1.1em;font-weight:600}
-
-/* ===== Settings ===== */
 .set-group{padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-3)}
 .set-group+.set-group{margin-top:var(--sp-4)}
 .set-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3)}
@@ -206,8 +170,15 @@ nav{flex:1;padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overfl
 .switch input:checked+i{background:var(--color-primary)}
 .switch input:checked+i:before{transform:translateX(20px)}
 input[type="color"]{width:44px;height:32px;border:1px solid var(--color-border);border-radius:var(--radius-s);background:none;padding:2px;cursor:pointer}
-
-/* ===== Responsive ===== */
+.fab{position:fixed;bottom:24px;right:24px;z-index:80;width:54px;height:54px;border-radius:50%;background:var(--color-primary);color:#fff;border:none;font-size:1.7rem;line-height:1;display:grid;place-items:center;box-shadow:0 6px 24px rgba(107,33,168,.4);transition:transform .15s,box-shadow .15s}
+.fab:hover{transform:scale(1.08);box-shadow:0 8px 32px rgba(107,33,168,.5)}
+.search-box{width:100%;padding:11px 14px;border:1px solid var(--color-border);border-radius:var(--radius-s);background:var(--color-bg);font-size:.95rem;margin-bottom:12px}
+.search-result{padding:10px 12px;border-bottom:1px solid var(--color-border);cursor:pointer}
+.search-result:hover{background:var(--color-surface-2)}
+.search-result b{display:block;font-size:.9rem}
+.search-result small{color:var(--color-text-2);font-size:.78rem}
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--color-text);color:var(--color-surface);padding:10px 18px;border-radius:99px;font-size:.86rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:fadein .2s ease;pointer-events:auto}
 @media (max-width:1024px){
   .sidebar{width:68px}
   .sidebar .brand h1,.sidebar .brand small,.sidebar .nav-btn span,.side-foot{display:none}
@@ -227,9 +198,6 @@ input[type="color"]{width:44px;height:32px;border:1px solid var(--color-border);
 }
 .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
 </style>
-  <meta property="og:image" content="https://bolt.new/static/og_default.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
 <body>
 <div class="scrim" onclick="toggleNav(false)"></div>
@@ -238,7 +206,7 @@ input[type="color"]{width:44px;height:32px;border:1px solid var(--color-border);
   <div class="lock-card">
     <div class="brand-mark" style="margin:0 auto;width:52px;height:52px;font-size:1.4rem">O</div>
     <h2>O-Level Command Center</h2>
-    <p style="color:var(--color-text-2);font-size:.85rem" id="lockSub">Enter your password to continue</p>
+    <p style="color:var(--color-text-2);font-size:.85rem">Enter your password to continue</p>
     <input type="password" id="lockPw" placeholder="Password" autocomplete="current-password">
     <div class="lock-err" id="lockErr"></div>
     <button class="btn btn-primary" id="lockGo" style="justify-content:center">Unlock</button>
@@ -247,14 +215,10 @@ input[type="color"]{width:44px;height:32px;border:1px solid var(--color-border);
 
 <div class="app">
   <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-mark">O</div>
-      <div><h1>Command Center</h1><small>O-Level Study</small></div>
-    </div>
+    <div class="brand"><div class="brand-mark">O</div><div><h1>Command Center</h1><small>O-Level Study</small></div></div>
     <nav id="nav"></nav>
     <div class="side-foot">Your data stays on this device</div>
   </aside>
-
   <main class="main">
     <div class="topbar">
       <button class="hamburger" onclick="toggleNav()" aria-label="Menu">
@@ -266,11 +230,12 @@ input[type="color"]{width:44px;height:32px;border:1px solid var(--color-border);
   </main>
 </div>
 
+<button class="fab" id="fab" title="Quick add">+</button>
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
 
 <script>
 'use strict';
-/* ---------- Utilities ---------- */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -278,47 +243,40 @@ const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const today=()=>iso(new Date());
 const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+function toast(msg){const w=$('#toastWrap');const t=document.createElement('div');t.className='toast';t.textContent=msg;w.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
-/* ---------- Data ---------- */
 const DEFAULT_DATA={
   settings:{dark:false,accent:'#6B21A8',accent2:'#F59E0B',fontSize:'normal'},
   timetable:[],attendance:{},subjects:[],tasks:[],notes:[],flashcards:[],
   fcStats:{reviews:0,lastDay:null,streak:0},
+  mistakes:[],pastPapers:[],videos:[],documents:[],projects:[],skills:[],
+  activities:[],goals:[],stories:[],universities:[],essays:[],recommendations:[],
+  scholarships:[],evidence:[],habits:[],moodLog:[],bookmarks:[],events:[],studySessions:[],
+  gradeCalc:{courses:[]},
+  profile:{interests:'',passions:'',values:'',motivations:'',strengths:'',weaknesses:'',curiosities:'',beliefs:'',goals:'',problems:'',changedMind:'',experiences:''},
   dashboard:{widgets:['classes','tasks','attendance','streak','deadlines','progress']}
 };
 let D;
 function deepMerge(base,over){
   if(Array.isArray(base)||Array.isArray(over)||typeof base!=='object'||typeof over!=='object'||!base||!over)return over??base;
-  const out={...base};
-  for(const k of Object.keys(over))out[k]=deepMerge(base[k],over[k]);
-  return out;
+  const out={...base};for(const k of Object.keys(over))out[k]=deepMerge(base[k],over[k]);return out;
 }
-function load(){
-  let stored={};
-  try{stored=JSON.parse(localStorage.getItem('olcc_data'))||{}}catch(e){stored={}}
-  D=deepMerge(DEFAULT_DATA,stored);
-}
+function load(){let s={};try{s=JSON.parse(localStorage.getItem('olcc_data'))||{}}catch(e){s={}}D=deepMerge(DEFAULT_DATA,s)}
 function save(){localStorage.setItem('olcc_data',JSON.stringify(D))}
 load();
 
-/* ---------- Password system ---------- */
-async function sha256(t){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
+/* Password */
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function lockShow(){$('#lock').classList.add('open');$('#lockPw').value='';$('#lockErr').textContent='';setTimeout(()=>$('#lockPw').focus(),60)}
 function lockHide(){$('#lock').classList.remove('open')}
 $('#lockGo').onclick=async()=>{
-  const pw=$('#lockPw').value;
-  if(!pw)return;
-  const h=await sha256(pw);
-  if(h===localStorage.getItem('olcc_pw')){lockHide()}
-  else{$('#lockErr').textContent='Incorrect password. Try again.';$('#lockPw').value='';$('#lockPw').focus()}
+  const pw=$('#lockPw').value;if(!pw)return;
+  if(await sha256(pw)===localStorage.getItem('olcc_pw'))lockHide();
+  else{$('#lockErr').textContent='Incorrect password.';$('#lockPw').value='';$('#lockPw').focus()}
 };
 $('#lockPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lockGo').click()});
 if(localStorage.getItem('olcc_pw'))lockShow();
 
-/* ---------- Theme ---------- */
 function applySettings(){
   const s=D.settings;
   document.documentElement.dataset.theme=s.dark?'dark':'light';
@@ -327,7 +285,6 @@ function applySettings(){
   document.documentElement.style.setProperty('--color-accent',s.accent2);
 }
 
-/* ---------- Navigation ---------- */
 const ICONS={
   dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
   timetable:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
@@ -336,22 +293,49 @@ const ICONS={
   tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>',
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
   flashcards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="14" rx="2"/><path d="M22 6v10a2 2 0 01-2 2M6 2h12a2 2 0 012 2v10"/></svg>',
+  mistakes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+  pastpapers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>',
+  videos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+  documents:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>',
+  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  activities:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>',
+  projects:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  skills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1M5.636 5.636l.707.707M18.364 18.364l.707.707M3 12h1M20 12h1M6.343 17.657l-.707.707M17.657 6.343l-.707-.707"/><path d="M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>',
+  profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  goals:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  stories:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>',
+  universities:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>',
+  essays:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>',
+  recommendations:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  scholarships:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>',
+  evidence:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>',
+  mood:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>',
+  bookmarks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>',
+  gradecalc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="16" y2="18"/></svg>',
   settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H2a2 2 0 110-4h.09A1.65 1.65 0 004.6 8a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 3.6 1.65 1.65 0 0010 2.09V2a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>'
 };
+
 const PAGES=[
   ['dashboard','Dashboard'],['timetable','Timetable'],['attendance','Attendance'],
-  ['subjects','Subjects'],['tasks','Tasks'],['notes','Notes'],['flashcards','Flashcards'],['settings','Settings']
+  ['subjects','Subjects'],['syllabus','Syllabus'],['tasks','Tasks'],['notes','Notes'],
+  ['flashcards','Flashcards'],['mistakes','Mistake Bank'],['pastpapers','Past Papers'],
+  ['videos','Videos'],['documents','Documents'],['timer','Focus Timer'],['calendar','Calendar'],
+  ['activities','Activities'],['projects','Projects'],['skills','Skills'],['profile','Profile'],
+  ['goals','Goals'],['stories','Story Bank'],['universities','Universities'],['essays','Essays'],
+  ['recommendations','Recommendations'],['scholarships','Scholarships'],['evidence','Evidence'],
+  ['habits','Habits'],['mood','Mood Tracker'],['bookmarks','Bookmarks'],['gradecalc','Grade Calc'],['settings','Settings']
 ];
 let current='dashboard';
 function buildNav(){
-  $('#nav').innerHTML=PAGES.map(([id,label])=>`<button class="nav-btn${id===current?' active':''}" data-page="${id}">${ICONS[id]}<span>${label}</span></button>`).join('');
+  $('#nav').innerHTML=PAGES.map(([id,label])=>`<button class="nav-btn${id===current?' active':''}" data-page="${id}">${ICONS[id]||''}<span>${label}</span></button>`).join('');
   $$('#nav .nav-btn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 }
 function showPage(id){
-  current=id;buildNav();toggleNav(false);
-  render();
+  current=id;buildNav();toggleNav(false);render();
   $$('.page').forEach(p=>p.classList.remove('active'));
-  $('#pg-'+id).classList.add('active');
+  const el=$('#pg-'+id);if(el)el.classList.add('active');
   window.scrollTo({top:0});
 }
 function toggleNav(force){
@@ -361,7 +345,6 @@ function toggleNav(force){
   document.body.classList.toggle('nav-open',open);
 }
 
-/* ---------- Modal ---------- */
 function openModal(title,bodyHTML,onMount){
   $('#modal').innerHTML=`<h3>${esc(title)}</h3><div id="modalBody">${bodyHTML}</div>`;
   $('#modalBg').classList.add('open');
@@ -370,74 +353,53 @@ function openModal(title,bodyHTML,onMount){
 function closeModal(){$('#modalBg').classList.remove('open')}
 $('#modalBg').addEventListener('click',e=>{if(e.target===$('#modalBg'))closeModal()});
 
-/* ---------- Subject helpers ---------- */
 const subjName=id=>D.subjects.find(s=>s.id===id)?.name||'—';
 const subjColor=id=>D.subjects.find(s=>s.id===id)?.color||'#8B8497';
 const subjOptions=sel=>D.subjects.map(s=>`<option value="${s.id}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('');
-function pctClass(p){return p>=75?'pct-good':p>=50?'pct-mid':'pct-bad'}
+const pctClass=p=>p>=75?'pct-good':p>=50?'pct-mid':'pct-bad';
 
-/* ================================================================
-   DASHBOARD
-================================================================ */
+/* DASHBOARD */
 const WIDGET_DEFS={
-  classes:{title:"Today's Classes",link:'timetable',render:w=>{
-    const wd=new Date().getDay();
-    if(wd===0)return '<div class="empty">No classes on Sunday. Enjoy the break!</div>';
+  classes:{title:"Today's Classes",link:'timetable',render:()=>{
+    const wd=new Date().getDay();if(wd===0)return '<div class="empty">No classes on Sunday.</div>';
     const list=D.timetable.filter(c=>c.day===wd-1).sort((a,b)=>toMin(a.start)-toMin(b.start));
-    if(!list.length)return '<div class="empty">No classes scheduled today.</div>';
+    if(!list.length)return '<div class="empty">No classes today.</div>';
     return `<div class="mini-list">${list.map(c=>`<div class="mini-item"><span><b>${esc(c.subject)}</b> · ${esc(c.method)}</span><span style="white-space:nowrap;color:var(--color-text-2)">${c.start}–${c.end}</span></div>`).join('')}</div>`;
   }},
   tasks:{title:'Task Summary',link:'tasks',render:()=>{
-    const todo=D.tasks.filter(t=>t.status!=='Done').length,prog=D.tasks.filter(t=>t.status==='In Progress').length,done=D.tasks.filter(t=>t.status==='Done').length;
+    const todo=D.tasks.filter(t=>t.status!=='Done').length,done=D.tasks.filter(t=>t.status==='Done').length;
     const overdue=D.tasks.filter(t=>t.status!=='Done'&&t.due&&t.due<today()).length;
-    return `<div class="stat-row"><div><div class="stat-big">${todo}</div><small style="color:var(--color-text-2)">Open tasks</small></div><div><div class="stat-big">${done}</div><small style="color:var(--color-text-2)">Completed</small></div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill n">${prog} in progress</span>${overdue?`<span class="pill r">${overdue} overdue</span>`:'<span class="pill g">Nothing overdue</span>'}</div>`;
+    return `<div class="stat-row"><div><div class="stat-big">${todo}</div><small style="color:var(--color-text-2)">Open</small></div><div><div class="stat-big">${done}</div><small style="color:var(--color-text-2)">Done</small></div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${overdue?`<span class="pill r">${overdue} overdue</span>`:'<span class="pill g">Nothing overdue</span>'}</div>`;
   }},
-  attendance:{title:'Attendance Overview',link:'attendance',render:()=>{
-    const s=attendanceBySubject();
-    const tot=Object.values(s).reduce((a,x)=>a+x.total,0);
-    if(!tot)return '<div class="empty">No attendance logged yet.</div>';
-    const att=Object.values(s).reduce((a,x)=>a+x.attended+x.late,0);
-    const p=Math.round(att/tot*100);
-    const worst=Object.entries(s).filter(([,x])=>x.total).sort((a,b)=>(a[1].attended+a[1].late)/a[1].total-(b[1].attended+b[1].late)/b[1].total)[0];
-    return `<div><div class="stat-big ${pctClass(p)}">${p}%</div><small style="color:var(--color-text-2)">Overall attendance</small></div>
-    ${worst?`<div class="mini-item"><span>Watch: <b>${esc(worst[0])}</b></span><span class="${pctClass(Math.round((worst[1].attended+worst[1].late)/worst[1].total*100))}">${Math.round((worst[1].attended+worst[1].late)/worst[1].total*100)}%</span></div>`:''}`;
+  attendance:{title:'Attendance',link:'attendance',render:()=>{
+    const s=attendanceBySubject();const tot=Object.values(s).reduce((a,x)=>a+x.total,0);
+    if(!tot)return '<div class="empty">No attendance yet.</div>';
+    const att=Object.values(s).reduce((a,x)=>a+x.attended+x.late,0);const p=Math.round(att/tot*100);
+    return `<div><div class="stat-big ${pctClass(p)}">${p}%</div><small style="color:var(--color-text-2)">Overall attendance</small></div>`;
   }},
   streak:{title:'Flashcard Streak',link:'flashcards',render:()=>{
-    const st=D.fcStats;
-    return `<div class="stat-row"><div><div class="stat-big" style="color:var(--color-accent)">${st.streak}</div><small style="color:var(--color-text-2)">Day streak</small></div><div><div class="stat-big">${st.reviews}</div><small style="color:var(--color-text-2)">Total reviews</small></div></div>
-    <div class="mini-item"><span>Cards mastered</span><b>${D.flashcards.filter(c=>c.easyCount>=3).length} / ${D.flashcards.length}</b></div>`;
+    const st=D.fcStats;return `<div class="stat-row"><div><div class="stat-big" style="color:var(--color-accent)">${st.streak}</div><small style="color:var(--color-text-2)">Day streak</small></div><div><div class="stat-big">${st.reviews}</div><small style="color:var(--color-text-2)">Reviews</small></div></div>`;
   }},
   deadlines:{title:'Upcoming Deadlines',link:'tasks',render:()=>{
     const list=D.tasks.filter(t=>t.status!=='Done'&&t.due).sort((a,b)=>a.due<b.due?-1:1).slice(0,5);
-    if(!list.length)return '<div class="empty">No upcoming deadlines.</div>';
-    return `<div class="mini-list">${list.map(t=>{
-      const od=t.due<today();
-      return `<div class="mini-item"><span><b>${esc(t.title)}</b><br><small style="color:var(--color-text-2)">${esc(subjName(t.subjectId))}</small></span><span class="pill ${od?'r':'n'}">${od?'Overdue':t.due}</span></div>`;
-    }).join('')}</div>`;
+    if(!list.length)return '<div class="empty">No deadlines.</div>';
+    return `<div class="mini-list">${list.map(t=>{const od=t.due<today();return `<div class="mini-item"><span><b>${esc(t.title)}</b><br><small style="color:var(--color-text-2)">${esc(subjName(t.subjectId))}</small></span><span class="pill ${od?'r':'n'}">${od?'Overdue':t.due}</span></div>`}).join('')}</div>`;
   }},
   progress:{title:'Subject Progress',link:'subjects',render:()=>{
-    if(!D.subjects.length)return '<div class="empty">Add subjects to see progress.</div>';
+    if(!D.subjects.length)return '<div class="empty">Add subjects.</div>';
     return `<div class="mini-list">${D.subjects.slice(0,6).map(s=>{
       const rel=D.tasks.filter(t=>t.subjectId===s.id),done=rel.filter(t=>t.status==='Done').length;
       const p=rel.length?Math.round(done/rel.length*100):0;
-      return `<div><div style="display:flex;justify-content:space-between;font-size:.84rem"><span><span class="dot" style="display:inline-block;background:${esc(s.color)}"></span> ${esc(s.name)}</span><span style="color:var(--color-text-2)">${done}/${rel.length} tasks</span></div><div class="bar"><i style="width:${p}%;background:${esc(s.color)}"></i></div></div>`;
+      return `<div><div style="display:flex;justify-content:space-between;font-size:.84rem"><span><span class="dot" style="display:inline-block;background:${esc(s.color)}"></span> ${esc(s.name)}</span><span style="color:var(--color-text-2)">${done}/${rel.length}</span></div><div class="bar"><i style="width:${p}%;background:${esc(s.color)}"></i></div></div>`;
     }).join('')}</div>`;
   }}
 };
 let editDash=false,dragIdx=null;
 function renderDashboard(pg){
   const w=D.dashboard.widgets;
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Dashboard</h2><p>Your study day at a glance</p></div>
-  <button class="btn ${editDash?'btn-primary':'btn-ghost'}" id="editDash">${editDash?'Done':'Edit Dashboard'}</button></div>
-  <div class="dash-grid${editDash?' editing':''}" id="dashGrid">
-    ${w.map((k,i)=>widgetHTML(k,i)).join('')}
-  </div>
-  <div class="tray card" id="tray">
-    <b style="font-size:.85rem;margin-right:6px">Add widgets:</b>
-    ${Object.keys(WIDGET_DEFS).filter(k=>!w.includes(k)).map(k=>`<button class="btn btn-ghost btn-sm" data-add="${k}">+ ${WIDGET_DEFS[k].title}</button>`).join('')||'<span style="color:var(--color-text-2);font-size:.82rem">All widgets added</span>'}
-  </div>`;
+  pg.innerHTML=`<div class="page-head"><div><h2>Dashboard</h2><p>Your study day at a glance</p></div><button class="btn ${editDash?'btn-primary':'btn-ghost'}" id="editDash">${editDash?'Done':'Edit Dashboard'}</button></div>
+  <div class="dash-grid${editDash?' editing':''}" id="dashGrid">${w.map((k,i)=>widgetHTML(k,i)).join('')}</div>
+  <div class="tray card" id="tray"><b style="font-size:.85rem;margin-right:6px">Add widgets:</b>${Object.keys(WIDGET_DEFS).filter(k=>!w.includes(k)).map(k=>`<button class="btn btn-ghost btn-sm" data-add="${k}">+ ${WIDGET_DEFS[k].title}</button>`).join('')||'<span style="color:var(--color-text-2);font-size:.82rem">All widgets added</span>'}</div>`;
   $('#editDash').onclick=()=>{editDash=!editDash;renderDashboard(pg)};
   $$('#dashGrid .widget').forEach(el=>{
     el.addEventListener('dragstart',e=>{dragIdx=+el.dataset.i;e.dataTransfer.effectAllowed='move'});
@@ -451,98 +413,55 @@ function renderDashboard(pg){
 }
 function widgetHTML(k,i){
   const def=WIDGET_DEFS[k];if(!def)return '';
-  return `<div class="widget card" draggable="${editDash}" data-i="${i}">
-    <div class="widget-head"><h3>${def.title}</h3>
-      <span style="display:flex;gap:6px;align-items:center">
-        <a class="w-link" href="#" data-go="${def.link}">View all →</a>
-        <button class="w-remove" data-rm="${i}" title="Remove">×</button>
-      </span></div>
-    ${def.render()}
-  </div>`;
+  return `<div class="widget card" draggable="${editDash}" data-i="${i}"><div class="widget-head"><h3>${def.title}</h3><span style="display:flex;gap:6px;align-items:center"><a class="w-link" href="#" data-go="${def.link}">View all →</a><button class="w-remove" data-rm="${i}" title="Remove">×</button></span></div>${def.render()}</div>`;
 }
 
-/* ================================================================
-   TIMETABLE
-================================================================ */
+/* TIMETABLE */
 function renderTimetable(pg){
   const times=[...new Set(D.timetable.map(c=>c.start))].sort((a,b)=>toMin(a)-toMin(b));
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Timetable</h2><p>Weekly class schedule, Monday to Saturday</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" id="bulkBtn">Bulk Import</button><button class="btn btn-primary" id="addClass">+ Add Class</button></div></div>
-  <div class="card tt-wrap"><div class="tt-grid" style="grid-template-columns:70px repeat(6,1fr)">
-    <div></div>${DAYS.map(d=>`<div class="tt-head">${d}</div>`).join('')}
-    ${times.length?times.map(t=>`
-      <div class="tt-cell tt-time">${t}</div>
-      ${DAYS.map((_,di)=>{
-        const cls=D.timetable.filter(c=>c.day===di&&c.start===t);
-        return `<div class="tt-cell" style="padding:3px">${cls.map(c=>`
-          <button class="class-chip" style="background:${subjColorByName(c.subject)}" data-edit="${c.id}">
-            <b>${esc(c.subject)}</b><small>${c.start}–${c.end}<br>${esc(c.method)}</small>
-          </button>`).join('')}</div>`;
-      }).join('')}`).join('')
-    :`<div class="empty" style="grid-column:1/-1">No classes yet. Add your first class or import your timetable.</div>`}
+  pg.innerHTML=`<div class="page-head"><div><h2>Timetable</h2><p>Weekly class schedule</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" id="bulkBtn">Bulk Import</button><button class="btn btn-primary" id="addClass">+ Add Class</button></div></div>
+  <div class="card tt-wrap"><div class="tt-grid" style="grid-template-columns:70px repeat(6,1fr)"><div></div>${DAYS.map(d=>`<div class="tt-head">${d}</div>`).join('')}
+  ${times.length?times.map(t=>`<div class="tt-cell tt-time">${t}</div>${DAYS.map((_,di)=>{const cls=D.timetable.filter(c=>c.day===di&&c.start===t);return `<div class="tt-cell" style="padding:3px">${cls.map(c=>`<button class="class-chip" style="background:${subjColorByName(c.subject)}" data-edit="${c.id}"><b>${esc(c.subject)}</b><small>${c.start}–${c.end}<br>${esc(c.method)}</small></button>`).join('')}</div>`}).join('')}`).join(''):`<div class="empty" style="grid-column:1/-1">No classes yet.</div>`}
   </div></div>`;
   $('#addClass').onclick=()=>classForm();
   $('#bulkBtn').onclick=()=>bulkImport();
-  $$('#pg-timetable [data-edit]').forEach(b=>b.onclick=()=>{
-    const c=D.timetable.find(x=>x.id===b.dataset.edit);
-    classForm(c);
-  });
+  $$('#pg-timetable [data-edit]').forEach(b=>b.onclick=()=>{const c=D.timetable.find(x=>x.id===b.dataset.edit);classForm(c)});
 }
 function subjColorByName(name){
   const s=D.subjects.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(s)return s.color;
-  let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))|0;
   const palette=['#0E7490','#B45309','#4D7C0F','#9D174D','#4338CA','#6B21A8'];
-  return palette[Math.abs(name.length*7+h)%palette.length];
+  let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))|0;
+  return palette[Math.abs(h)%palette.length];
 }
 function classForm(c){
   const isEdit=!!c;
-  openModal(isEdit?'Edit Class':'Add Class',`
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <label class="field">Day<select id="cfDay">${DAYS.map((d,i)=>`<option value="${i}"${c&&c.day===i?' selected':''}>${d}</option>`).join('')}</select></label>
-      <div class="form-grid">
-        <label class="field">Start Time<input type="time" id="cfStart" value="${c?c.start:'08:00'}" required></label>
-        <label class="field">End Time<input type="time" id="cfEnd" value="${c?c.end:'09:00'}" required></label>
-      </div>
-      <label class="field">Subject<input id="cfSubject" list="subjDl" value="${c?esc(c.subject):''}" placeholder="e.g. Mathematics" required>
-        <datalist id="subjDl">${D.subjects.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
-      <label class="field">Method<select id="cfMethod">${['Lecture','Self-Study','Tutor'].map(m=>`<option${c&&c.method===m?' selected':''}>${m}</option>`).join('')}</select></label>
-      <div class="modal-actions">
-        ${isEdit?'<button class="btn btn-danger" id="cfDel">Delete</button>':''}
-        <button class="btn btn-ghost" id="cfCancel">Cancel</button>
-        <button class="btn btn-primary" id="cfSave">${isEdit?'Save':'Add Class'}</button>
-      </div>
-    </div>`,
+  openModal(isEdit?'Edit Class':'Add Class',`<div style="display:flex;flex-direction:column;gap:12px">
+    <label class="field">Day<select id="cfDay">${DAYS.map((d,i)=>`<option value="${i}"${c&&c.day===i?' selected':''}>${d}</option>`).join('')}</select></label>
+    <div class="form-grid"><label class="field">Start<input type="time" id="cfStart" value="${c?c.start:'08:00'}" required></label><label class="field">End<input type="time" id="cfEnd" value="${c?c.end:'09:00'}" required></label></div>
+    <label class="field">Subject<input id="cfSubject" list="subjDl" value="${c?esc(c.subject):''}" required><datalist id="subjDl">${D.subjects.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist></label>
+    <label class="field">Method<select id="cfMethod">${['Lecture','Self-Study','Tutor'].map(m=>`<option${c&&c.method===m?' selected':''}>${m}</option>`).join('')}</select></label>
+    <div class="modal-actions">${isEdit?'<button class="btn btn-danger" id="cfDel">Delete</button>':''}<button class="btn btn-ghost" id="cfCancel">Cancel</button><button class="btn btn-primary" id="cfSave">${isEdit?'Save':'Add'}</button></div></div>`,
   ()=>{
     $('#cfCancel').onclick=closeModal;
-    if(isEdit)$('#cfDel').onclick=()=>{
-      D.timetable=D.timetable.filter(x=>x.id!==c.id);save();closeModal();render();
-    };
+    if(isEdit)$('#cfDel').onclick=()=>{D.timetable=D.timetable.filter(x=>x.id!==c.id);save();closeModal();render()};
     $('#cfSave').onclick=()=>{
       const day=+$('#cfDay').value,start=$('#cfStart').value,end=$('#cfEnd').value,subject=$('#cfSubject').value.trim(),method=$('#cfMethod').value;
-      if(!subject||!start||!end||toMin(end)<=toMin(start)){alert('Please fill in a subject, and an end time after the start time.');return}
-      if(isEdit)Object.assign(c,{day,start,end,subject,method});
-      else D.timetable.push({id:uid(),day,start,end,subject,method});
+      if(!subject||!start||!end||toMin(end)<=toMin(start)){alert('Fill all fields; end must be after start');return}
+      if(isEdit)Object.assign(c,{day,start,end,subject,method});else D.timetable.push({id:uid(),day,start,end,subject,method});
       save();closeModal();render();
     };
   });
 }
 function bulkImport(){
-  openModal('Bulk Import Timetable',`
-    <p style="font-size:.85rem;color:var(--color-text-2);margin-bottom:12px">One class per line, in the format:<br><code style="background:var(--color-surface-2);padding:2px 6px;border-radius:6px">Day | Time | Subject | Method</code><br>Example: <code style="background:var(--color-surface-2);padding:2px 6px;border-radius:6px">Monday | 08:00-09:30 | Physics | Lecture</code><br>Day can be a name or number (1=Monday … 6=Saturday).</p>
-    <textarea id="biText" rows="8" style="width:100%;padding:12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg)" placeholder="Monday | 08:00-09:00 | Mathematics | Lecture&#10;1 | 10:00-11:30 | Chemistry | Tutor"></textarea>
-    <div id="biResult" style="margin-top:12px;font-size:.88rem;font-weight:600"></div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" id="biCancel">Close</button>
-      <button class="btn btn-primary" id="biGo">Import</button>
-    </div>`,
+  openModal('Bulk Import Timetable',`<p style="font-size:.85rem;color:var(--color-text-2);margin-bottom:12px">One per line: <code>Day | Time | Subject | Method</code><br>Example: <code>Monday | 08:00-09:30 | Physics | Lecture</code></p>
+  <textarea id="biText" rows="8" style="width:100%;padding:12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg)" placeholder="Monday | 08:00-09:00 | Math | Lecture"></textarea>
+  <div id="biResult" style="margin-top:12px;font-size:.88rem;font-weight:600"></div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="biCancel">Close</button><button class="btn btn-primary" id="biGo">Import</button></div>`,
   ()=>{
     $('#biCancel').onclick=closeModal;
     $('#biGo').onclick=()=>{
-      const lines=$('#biText').value.split('\n');
-      let added=0,skipped=0;const errs=[];
-      const newRows=[];
+      const lines=$('#biText').value.split('\n');let added=0,skipped=0;const errs=[];const newRows=[];
       lines.forEach((ln,i)=>{
         const t=ln.trim();if(!t)return;
         const parts=t.split('|').map(p=>p.trim());
@@ -559,124 +478,58 @@ function bulkImport(){
         if(!subject){errs.push(`Line ${i+1}: missing subject`);skipped++;return}
         const dup=D.timetable.some(c=>c.day===di&&c.start===start&&c.subject.toLowerCase()===subject.toLowerCase())||newRows.some(c=>c.day===di&&c.start===start&&c.subject.toLowerCase()===subject.toLowerCase());
         if(dup){skipped++;return}
-        newRows.push({id:uid(),day:di,start,end,subject,method:method||'Self-Study'});
-        added++;
+        newRows.push({id:uid(),day:di,start,end,subject,method:method||'Self-Study'});added++;
       });
       newRows.sort((a,b)=>a.day-b.day||toMin(a.start)-toMin(b.start));
-      D.timetable.push(...newRows);
-      save();render();
+      D.timetable.push(...newRows);save();render();
       $('#biResult').innerHTML=`<span style="color:var(--color-success)">${added} added</span>, <span style="color:var(--color-warn)">${skipped} skipped</span>`+(errs.length?`<ul style="margin-top:8px;color:var(--color-danger);font-weight:400;font-size:.78rem">${errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:'');
       $('#biText').value='';
     };
   });
 }
 
-/* ================================================================
-   ATTENDANCE
-================================================================ */
+/* ATTENDANCE */
 const attKey=(cid,date)=>`${date}#${cid}`;
 function attendanceBySubject(){
   const map={};
   for(const[key,status]of Object.entries(D.attendance)){
-    const cid=key.split('#')[1];
-    const c=D.timetable.find(x=>x.id===cid);
-    if(!c)continue;
+    const cid=key.split('#')[1];const c=D.timetable.find(x=>x.id===cid);if(!c)continue;
     const m=map[c.subject]||(map[c.subject]={total:0,attended:0,absent:0,late:0});
-    m.total++;
-    if(status==='present')m.attended++;
-    else if(status==='absent')m.absent++;
-    else m.late++;
+    m.total++;if(status==='present')m.attended++;else if(status==='absent')m.absent++;else m.late++;
   }
   return map;
 }
 let attDate=today();
 function renderAttendance(pg){
-  const d=new Date(attDate+'T12:00');
-  const wd=d.getDay();
+  const d=new Date(attDate+'T12:00');const wd=d.getDay();
   const classes=wd===0?[]:D.timetable.filter(c=>c.day===wd-1).sort((a,b)=>toMin(a.start)-toMin(b.start));
   const s=attendanceBySubject();
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Attendance</h2><p>Log each class as Present, Absent or Late. Present and Late count as attended.</p></div>
-  <label class="field" style="min-width:170px">Date<input type="date" id="attDate" value="${attDate}" max="${today()}"></label></div>
-  <div class="card" style="margin-bottom:24px">
-    ${wd===0?'<div class="empty">No classes on Sundays.</div>':classes.length?classes.map(c=>{
-      const k=attKey(c.id,attDate),v=D.attendance[k];
-      return `<div class="att-row">
-        <div><b>${esc(c.subject)}</b><div style="font-size:.8rem;color:var(--color-text-2)">${c.start}–${c.end} · ${esc(c.method)}</div></div>
-        <div style="display:flex;gap:10px;align-items:center">
-          ${v?`<span class="pill ${v==='present'?'g':v==='absent'?'r':'a'}">${v}</span>`:'<span class="pill n">Not logged</span>'}
-          <div class="seg">
-            <button data-st="present" data-k="${k}" class="${v==='present'?'on-p':''}">Present</button>
-            <button data-st="late" data-k="${k}" class="${v==='late'?'on-l':''}">Late</button>
-            <button data-st="absent" data-k="${k}" class="${v==='absent'?'on-a':''}">Absent</button>
-          </div>
-        </div></div>`;
-    }).join(''):'<div class="empty">No classes scheduled for this day. Add classes in the Timetable.</div>'}
-  </div>
+  pg.innerHTML=`<div class="page-head"><div><h2>Attendance</h2><p>Log classes as Present, Absent or Late</p></div><label class="field" style="min-width:170px">Date<input type="date" id="attDate" value="${attDate}" max="${today()}"></label></div>
+  <div class="card" style="margin-bottom:24px">${wd===0?'<div class="empty">No classes on Sundays.</div>':classes.length?classes.map(c=>{const k=attKey(c.id,attDate),v=D.attendance[k];return `<div class="att-row"><div><b>${esc(c.subject)}</b><div style="font-size:.8rem;color:var(--color-text-2)">${c.start}–${c.end} · ${esc(c.method)}</div></div><div style="display:flex;gap:10px;align-items:center">${v?`<span class="pill ${v==='present'?'g':v==='absent'?'r':'a'}">${v}</span>`:'<span class="pill n">Not logged</span>'}<div class="seg"><button data-st="present" data-k="${k}" class="${v==='present'?'on-p':''}">Present</button><button data-st="late" data-k="${k}" class="${v==='late'?'on-l':''}">Late</button><button data-st="absent" data-k="${k}" class="${v==='absent'?'on-a':''}">Absent</button></div></div></div>`}).join(''):'<div class="empty">No classes scheduled.</div>'}</div>
   <div class="page-head"><div><h2 style="font-size:1.2rem">Summary by Subject</h2></div></div>
-  <div class="card tt-wrap"><table class="tbl">
-    <thead><tr><th>Subject</th><th>Total Classes</th><th>Attended</th><th>Absent</th><th>Late</th><th>Percentage</th></tr></thead>
-    <tbody>${Object.entries(s).length?Object.entries(s).sort().map(([name,x])=>{
-      const p=x.total?Math.round((x.attended+x.late)/x.total*100):0;
-      return `<tr><td><b>${esc(name)}</b></td><td>${x.total}</td><td>${x.attended}</td><td>${x.absent}</td><td>${x.late}</td><td class="${pctClass(p)}">${p}%</td></tr>`;
-    }).join(''):'<tr><td colspan="6" class="empty">Log attendance to see the summary.</td></tr>'}</tbody>
-  </table></div>`;
+  <div class="card tt-wrap"><table class="tbl"><thead><tr><th>Subject</th><th>Total</th><th>Attended</th><th>Absent</th><th>Late</th><th>%</th></tr></thead><tbody>${Object.entries(s).length?Object.entries(s).sort().map(([name,x])=>{const p=x.total?Math.round((x.attended+x.late)/x.total*100):0;return `<tr><td><b>${esc(name)}</b></td><td>${x.total}</td><td>${x.attended}</td><td>${x.absent}</td><td>${x.late}</td><td class="${pctClass(p)}">${p}%</td></tr>`}).join(''):'<tr><td colspan="6" class="empty">No attendance yet.</td></tr>'}</tbody></table></div>`;
   $('#attDate').onchange=e=>{attDate=e.target.value||today();render()};
   $$('[data-st]').forEach(b=>b.onclick=()=>{
-    if(D.attendance[b.dataset.k]===b.dataset.st)delete D.attendance[b.dataset.k];
-    else D.attendance[b.dataset.k]=b.dataset.st;
+    if(D.attendance[b.dataset.k]===b.dataset.st)delete D.attendance[b.dataset.k];else D.attendance[b.dataset.k]=b.dataset.st;
     save();render();
   });
 }
 
-/* ================================================================
-   SUBJECTS
-================================================================ */
+/* SUBJECTS */
 function renderSubjects(pg){
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Subjects</h2><p>Manage your O-Level subjects</p></div>
-  <button class="btn btn-primary" id="addSubj">+ Add Subject</button></div>
-  ${D.subjects.length?`<div class="dash-grid">${D.subjects.map(s=>{
-    const nCount=D.notes.filter(n=>n.subjectId===s.id).length;
-    const fCount=D.flashcards.filter(f=>f.subjectId===s.id).length;
-    return `<div class="card subject-card">
-      <div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${esc(s.color)}"></span><h3 style="font-size:1.1rem">${esc(s.name)}</h3></div>
-      ${s.teacher?`<div style="font-size:.84rem;color:var(--color-text-2)">Teacher: ${esc(s.teacher)}</div>`:''}
-      ${s.board?`<div style="font-size:.8rem;color:var(--color-text-2)">${esc(s.board)}</div>`:''}
-      <div style="display:flex;gap:6px;margin-top:4px"><span class="pill n">${nCount} notes</span><span class="pill n">${fCount} flashcards</span></div>
-      <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px">
-        <button class="btn btn-ghost btn-sm" data-e="${s.id}">Edit</button>
-        <button class="btn btn-danger btn-sm" data-d="${s.id}">Delete</button>
-      </div></div>`;
-  }).join('')}</div>`:'<div class="card empty">No subjects yet. Add your first subject to organise notes, flashcards and tasks.</div>'}`;
+  pg.innerHTML=`<div class="page-head"><div><h2>Subjects</h2><p>Manage your O-Level subjects</p></div><button class="btn btn-primary" id="addSubj">+ Add Subject</button></div>
+  ${D.subjects.length?`<div class="dash-grid">${D.subjects.map(s=>{const n=D.notes.filter(n=>n.subjectId===s.id).length;const f=D.flashcards.filter(f=>f.subjectId===s.id).length;return `<div class="card subject-card"><div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${esc(s.color)}"></span><h3 style="font-size:1.1rem">${esc(s.name)}</h3></div>${s.teacher?`<div style="font-size:.84rem;color:var(--color-text-2)">${esc(s.teacher)}</div>`:''}${s.board?`<div style="font-size:.8rem;color:var(--color-text-2)">${esc(s.board)}</div>`:''}<div style="display:flex;gap:6px"><span class="pill n">${n} notes</span><span class="pill n">${f} cards</span></div><div style="display:flex;gap:8px;margin-top:auto;padding-top:8px"><button class="btn btn-ghost btn-sm" data-e="${s.id}">Edit</button><button class="btn btn-danger btn-sm" data-d="${s.id}">Delete</button></div></div>`}).join('')}</div>`:'<div class="card empty">No subjects yet.</div>'}`;
   $('#addSubj').onclick=()=>subjectForm();
   $$('[data-e]').forEach(b=>b.onclick=()=>subjectForm(D.subjects.find(s=>s.id===b.dataset.e)));
-  $$('[data-d]').forEach(b=>b.onclick=()=>{
-    const s=D.subjects.find(x=>x.id===b.dataset.d);
-    if(confirm(`Delete "${s.name}"? Notes, flashcards and tasks for it will stay but lose their subject link.`)){
-      D.subjects=D.subjects.filter(x=>x.id!==s.id);save();render();
-    }
-  });
+  $$('[data-d]').forEach(b=>b.onclick=()=>{const s=D.subjects.find(x=>x.id===b.dataset.d);if(confirm(`Delete "${s.name}"?`)){D.subjects=D.subjects.filter(x=>x.id!==s.id);save();render()}});
 }
 function subjectForm(s){
   const isEdit=!!s;
-  openModal(isEdit?'Edit Subject':'Add Subject',`
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <label class="field">Name<input id="sfName" value="${s?esc(s.name):''}" placeholder="e.g. Physics" required></label>
-      <div class="form-grid">
-        <label class="field">Colour Tag<input type="color" id="sfColor" value="${s?s.color:'#6B21A8'}"></label>
-        <label class="field">Teacher<input id="sfTeacher" value="${s?esc(s.teacher||''):''}" placeholder="Optional"></label>
-      </div>
-      <label class="field">Exam Board / Notes<textarea id="sfBoard" rows="2" style="resize:vertical" placeholder="e.g. Cambridge 0625, paper 2 & 4">${s?esc(s.board||''):''}</textarea></label>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" id="sfCancel">Cancel</button>
-        <button class="btn btn-primary" id="sfSave">${isEdit?'Save':'Add Subject'}</button>
-      </div></div>`,
+  openModal(isEdit?'Edit Subject':'Add Subject',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Name<input id="sfName" value="${s?esc(s.name):''}" required></label><div class="form-grid"><label class="field">Colour<input type="color" id="sfColor" value="${s?s.color:'#6B21A8'}"></label><label class="field">Teacher<input id="sfTeacher" value="${s?esc(s.teacher||''):''}"></label></div><label class="field">Board<textarea id="sfBoard" rows="2">${s?esc(s.board||''):''}</textarea></label><div class="modal-actions"><button class="btn btn-ghost" id="sfCancel">Cancel</button><button class="btn btn-primary" id="sfSave">${isEdit?'Save':'Add'}</button></div></div>`,
   ()=>{
     $('#sfCancel').onclick=closeModal;
     $('#sfSave').onclick=()=>{
-      const name=$('#sfName').value.trim();
-      if(!name){alert('Please enter a subject name.');return}
+      const name=$('#sfName').value.trim();if(!name){alert('Name required');return}
       const data={name,color:$('#sfColor').value,teacher:$('#sfTeacher').value.trim(),board:$('#sfBoard').value.trim()};
       if(isEdit)Object.assign(s,data);else D.subjects.push({id:uid(),...data});
       save();closeModal();render();
@@ -684,79 +537,29 @@ function subjectForm(s){
   });
 }
 
-/* ================================================================
-   TASKS
-================================================================ */
+/* TASKS */
 let taskFilter={subject:'',priority:'',status:''};
 function renderTasks(pg){
-  const list=D.tasks.filter(t=>
-    (!taskFilter.subject||t.subjectId===taskFilter.subject)&&
-    (!taskFilter.priority||t.priority===taskFilter.priority)&&
-    (!taskFilter.status||(taskFilter.status==='open'?t.status!=='Done':t.status===taskFilter.status))
-  ).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1);
+  const list=D.tasks.filter(t=>(!taskFilter.subject||t.subjectId===taskFilter.subject)&&(!taskFilter.priority||t.priority===taskFilter.priority)&&(!taskFilter.status||(taskFilter.status==='open'?t.status!=='Done':t.status===taskFilter.status))).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1);
   const overdue=t=>t.status!=='Done'&&t.due&&t.due<today();
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Tasks</h2><p>${D.tasks.filter(t=>t.status!=='Done').length} open · ${D.tasks.filter(overdue).length} overdue</p></div>
-  <button class="btn btn-primary" id="addTask">+ Add Task</button></div>
-  <div class="card" style="padding:16px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:end">
-    <label class="field">Subject<select id="fSubj"><option value="">All</option>${subjOptions(taskFilter.subject)}</select></label>
-    <label class="field">Priority<select id="fPri"><option value="">All</option>${['High','Medium','Low'].map(p=>`<option${taskFilter.priority===p?' selected':''}>${p}</option>`).join('')}</select></label>
-    <label class="field">Status<select id="fStat"><option value="">All</option><option value="open"${taskFilter.status==='open'?' selected':''}>Open</option>${['To Do','In Progress','Done'].map(s=>`<option${taskFilter.status===s?' selected':''}>${s}</option>`).join('')}</select></label>
-  </div>
-  <div class="card">${list.length?list.map(t=>{
-    const p=t.priority==='High'?'r':t.priority==='Medium'?'a':'g';
-    return `<div class="task-item${overdue(t)?' overdue':''}">
-      <button class="task-check${t.status==='Done'?' done':''}" data-done="${t.id}" title="Mark complete">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-      </button>
-      <div style="flex:1">
-        <b style="${t.status==='Done'?'text-decoration:line-through;color:var(--color-text-2)':''}">${esc(t.title)}</b>
-        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
-          <span class="pill n">${esc(subjName(t.subjectId))}</span>
-          <span class="pill ${p}">${t.priority}</span>
-          <span class="pill ${t.status==='Done'?'g':t.status==='In Progress'?'a':'n'}">${t.status}</span>
-          ${t.due?`<span class="pill ${overdue(t)?'r':'n'}">${overdue(t)?'Overdue · ':''}${t.due}</span>`:''}
-        </div>
-      </div>
-      <button class="btn btn-ghost btn-sm" data-e="${t.id}">Edit</button>
-      <button class="btn btn-danger btn-sm" data-d="${t.id}">Delete</button>
-    </div>`;
-  }).join(''):'<div class="empty">No tasks match your filters.</div>'}</div>`;
+  pg.innerHTML=`<div class="page-head"><div><h2>Tasks</h2><p>${D.tasks.filter(t=>t.status!=='Done').length} open · ${D.tasks.filter(overdue).length} overdue</p></div><button class="btn btn-primary" id="addTask">+ Add Task</button></div>
+  <div class="card" style="padding:16px;margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label class="field">Subject<select id="fSubj"><option value="">All</option>${subjOptions(taskFilter.subject)}</select></label><label class="field">Priority<select id="fPri"><option value="">All</option>${['High','Medium','Low'].map(p=>`<option${taskFilter.priority===p?' selected':''}>${p}</option>`).join('')}</select></label><label class="field">Status<select id="fStat"><option value="">All</option><option value="open"${taskFilter.status==='open'?' selected':''}>Open</option>${['To Do','In Progress','Done'].map(s=>`<option${taskFilter.status===s?' selected':''}>${s}</option>`).join('')}</select></label></div>
+  <div class="card">${list.length?list.map(t=>{const p=t.priority==='High'?'r':t.priority==='Medium'?'a':'g';return `<div class="task-item${overdue(t)?' overdue':''}"><button class="task-check${t.status==='Done'?' done':''}" data-done="${t.id}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></button><div style="flex:1"><b style="${t.status==='Done'?'text-decoration:line-through;color:var(--color-text-2)':''}">${esc(t.title)}</b><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="pill n">${esc(subjName(t.subjectId))}</span><span class="pill ${p}">${t.priority}</span><span class="pill ${t.status==='Done'?'g':t.status==='In Progress'?'a':'n'}">${t.status}</span>${t.due?`<span class="pill ${overdue(t)?'r':'n'}">${overdue(t)?'Overdue · ':''}${t.due}</span>`:''}</div></div><button class="btn btn-ghost btn-sm" data-e="${t.id}">Edit</button><button class="btn btn-danger btn-sm" data-d="${t.id}">Del</button></div>`}).join(''):'<div class="empty">No tasks match filters.</div>'}</div>`;
   const bind=(id,key)=>{$(id).onchange=e=>{taskFilter[key]=e.target.value;render()}};
   bind('#fSubj','subject');bind('#fPri','priority');bind('#fStat','status');
   $('#addTask').onclick=()=>taskForm();
-  $$('[data-done]').forEach(b=>b.onclick=()=>{
-    const t=D.tasks.find(x=>x.id===b.dataset.done);
-    t.status=t.status==='Done'?'To Do':'Done';save();render();
-  });
+  $$('[data-done]').forEach(b=>b.onclick=()=>{const t=D.tasks.find(x=>x.id===b.dataset.done);t.status=t.status==='Done'?'To Do':'Done';save();render()});
   $$('[data-e]').forEach(b=>b.onclick=()=>taskForm(D.tasks.find(x=>x.id===b.dataset.e)));
-  $$('[data-d]').forEach(b=>b.onclick=()=>{
-    if(confirm('Delete this task?')){D.tasks=D.tasks.filter(x=>x.id!==b.dataset.d);save();render()}
-  });
+  $$('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('Delete task?')){D.tasks=D.tasks.filter(x=>x.id!==b.dataset.d);save();render()}});
 }
 function taskForm(t){
   const isEdit=!!t;
-  if(!D.subjects.length&&!isEdit){alert('Add a subject first so tasks can be linked to it.');return}
-  openModal(isEdit?'Edit Task':'Add Task',`
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <label class="field">Title<input id="tfTitle" value="${t?esc(t.title):''}" placeholder="e.g. Finish past paper 2019" required></label>
-      <div class="form-grid">
-        <label class="field">Subject<select id="tfSubj">${subjOptions(t?.subjectId||D.subjects[0]?.id)}</select></label>
-        <label class="field">Due Date<input type="date" id="tfDue" value="${t?t.due||'':''}"></label>
-      </div>
-      <div class="form-grid">
-        <label class="field">Priority<select id="tfPri">${['High','Medium','Low'].map(p=>`<option${t&&t.priority===p?' selected':''}>${p}</option>`).join('')}</select></label>
-        <label class="field">Status<select id="tfStat">${['To Do','In Progress','Done'].map(s=>`<option${t&&t.status===s?' selected':''}>${s}</option>`).join('')}</select></label>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" id="tfCancel">Cancel</button>
-        <button class="btn btn-primary" id="tfSave">${isEdit?'Save':'Add Task'}</button>
-      </div></div>`,
+  if(!D.subjects.length&&!isEdit){alert('Add a subject first.');return}
+  openModal(isEdit?'Edit Task':'Add Task',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Title<input id="tfTitle" value="${t?esc(t.title):''}" required></label><div class="form-grid"><label class="field">Subject<select id="tfSubj">${subjOptions(t?.subjectId||D.subjects[0]?.id)}</select></label><label class="field">Due<input type="date" id="tfDue" value="${t?t.due||'':''}"></label></div><div class="form-grid"><label class="field">Priority<select id="tfPri">${['High','Medium','Low'].map(p=>`<option${t&&t.priority===p?' selected':''}>${p}</option>`).join('')}</select></label><label class="field">Status<select id="tfStat">${['To Do','In Progress','Done'].map(s=>`<option${t&&t.status===s?' selected':''}>${s}</option>`).join('')}</select></label></div><div class="modal-actions"><button class="btn btn-ghost" id="tfCancel">Cancel</button><button class="btn btn-primary" id="tfSave">${isEdit?'Save':'Add'}</button></div></div>`,
   ()=>{
     $('#tfCancel').onclick=closeModal;
     $('#tfSave').onclick=()=>{
-      const title=$('#tfTitle').value.trim();
-      if(!title){alert('Please enter a task title.');return}
+      const title=$('#tfTitle').value.trim();if(!title){alert('Title required');return}
       const data={title,subjectId:$('#tfSubj').value,due:$('#tfDue').value,priority:$('#tfPri').value,status:$('#tfStat').value};
       if(isEdit)Object.assign(t,data);else D.tasks.push({id:uid(),...data});
       save();closeModal();render();
@@ -764,212 +567,325 @@ function taskForm(t){
   });
 }
 
-/* ================================================================
-   NOTES
-================================================================ */
+/* NOTES */
 let selNote=null;
 function noteToText(html){
   const t=html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n').replace(/<li[^>]*>/gi,'• ').replace(/<[^>]+>/g,'');
-  const ta=document.createElement('textarea');ta.innerHTML=t;
-  return ta.value.replace(/\n{3,}/g,'\n\n');
+  const ta=document.createElement('textarea');ta.innerHTML=t;return ta.value.replace(/\n{3,}/g,'\n\n');
 }
 function renderNotes(pg){
   const notes=[...D.notes].sort((a,b)=>a.date<b.date?1:-1);
   if(selNote&&!D.notes.find(n=>n.id===selNote))selNote=null;
   const note=D.notes.find(n=>n.id===selNote);
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Notes</h2><p>Rich notes linked to subjects. Lines like <b>Q:</b> … <b>A:</b> become flashcards.</p></div></div>
-  <div class="notes-layout">
-    <div class="card" style="align-self:start;overflow:hidden">
-      <div style="padding:12px;border-bottom:1px solid var(--color-border)"><button class="btn btn-primary" id="addNote" style="width:100%;justify-content:center">+ New Note</button></div>
-      ${notes.length?notes.map(n=>`
-        <div class="note-list-item${n.id===selNote?' sel':''}" data-sel="${n.id}" style="border-left-color:${subjColor(n.subjectId)}">
-          <b style="font-size:.88rem">${esc(n.title)}</b>
-          <div style="font-size:.74rem;color:var(--color-text-2);margin-top:3px">${esc(subjName(n.subjectId))} · ${n.date}</div>
-        </div>`).join(''):'<div class="empty" style="padding:24px">No notes yet.</div>'}
-    </div>
-    <div class="card editor">
-      ${note?`
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-        <label class="field" style="flex:1;min-width:180px">Title<input id="nTitle" value="${esc(note.title)}"></label>
-        <label class="field" style="min-width:140px">Subject<select id="nSubj">${subjOptions(note.subjectId)}</select></label>
-      </div>
-      <div class="toolbar">
-        <button data-cmd="bold"><b>B</b></button>
-        <button data-cmd="italic"><i>I</i></button>
-        <button data-cmd="insertUnorderedList">• List</button>
-        <span style="flex:1"></span>
-        <span style="font-size:.78rem;color:var(--color-text-2);align-self:center">${note.date}</span>
-      </div>
-      <div class="note-body" id="nBody" contenteditable="true">${note.body}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-primary" id="nSave">Save Note</button>
-        <button class="btn btn-accent" id="nGen">⚡ Generate Flashcards</button>
-        <span style="flex:1"></span>
-        <button class="btn btn-danger" id="nDel">Delete</button>
-      </div>
-      <div id="nMsg" style="font-size:.84rem;font-weight:600;min-height:1.2em"></div>`:`
-      <div class="empty">Select a note on the left, or create a new one.<br><small>Tip: write lines like <b>Q: What is inertia?</b> and <b>A: The resistance to a change in motion</b> on alternating lines, then use Generate Flashcards.</small></div>`}
-    </div>
-  </div>`;
-  $('#addNote').onclick=()=>{
-    if(!D.subjects.length){alert('Add a subject first so notes can be linked to it.');return}
-    const n={id:uid(),title:'Untitled note',subjectId:D.subjects[0].id,date:today(),body:''};
-    D.notes.push(n);selNote=n.id;save();render();
-  };
+  pg.innerHTML=`<div class="page-head"><div><h2>Notes</h2><p>Rich notes. Lines starting with Q: and A: become flashcards.</p></div></div>
+  <div class="notes-layout"><div class="card" style="align-self:start;overflow:hidden"><div style="padding:12px;border-bottom:1px solid var(--color-border)"><button class="btn btn-primary" id="addNote" style="width:100%;justify-content:center">+ New Note</button></div>${notes.length?notes.map(n=>`<div class="note-list-item${n.id===selNote?' sel':''}" data-sel="${n.id}" style="border-left-color:${subjColor(n.subjectId)}"><b style="font-size:.88rem">${esc(n.title)}</b><div style="font-size:.74rem;color:var(--color-text-2);margin-top:3px">${esc(subjName(n.subjectId))} · ${n.date}</div></div>`).join(''):'<div class="empty" style="padding:24px">No notes yet.</div>'}</div>
+  <div class="card editor">${note?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="field" style="flex:1;min-width:180px">Title<input id="nTitle" value="${esc(note.title)}"></label><label class="field" style="min-width:140px">Subject<select id="nSubj">${subjOptions(note.subjectId)}</select></label></div><div class="toolbar"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="insertUnorderedList">• List</button><span style="flex:1"></span><span style="font-size:.78rem;color:var(--color-text-2)">${note.date}</span></div><div class="note-body" id="nBody" contenteditable="true">${note.body}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" id="nSave">Save</button><button class="btn btn-accent" id="nGen">⚡ Generate Flashcards</button><span style="flex:1"></span><button class="btn btn-danger" id="nDel">Delete</button></div><div id="nMsg" style="font-size:.84rem;font-weight:600;min-height:1.2em"></div>`:`<div class="empty">Select a note, or create one.</div>`}</div></div>`;
+  $('#addNote').onclick=()=>{if(!D.subjects.length){alert('Add a subject first.');return}const n={id:uid(),title:'Untitled note',subjectId:D.subjects[0].id,date:today(),body:''};D.notes.push(n);selNote=n.id;save();render()};
   $$('[data-sel]').forEach(el=>el.onclick=()=>{selNote=el.dataset.sel;render()});
   if(!note)return;
   $$('.toolbar [data-cmd]').forEach(b=>b.onclick=e=>{e.preventDefault();document.execCommand(b.dataset.cmd,false,null);$('#nBody').focus()});
-  $('#nSave').onclick=()=>{
-    note.title=$('#nTitle').value.trim()||'Untitled note';
-    note.subjectId=$('#nSubj').value;
-    note.body=$('#nBody').innerHTML;
-    save();render();
-  };
-  $('#nDel').onclick=()=>{
-    if(confirm('Delete this note? Flashcards generated from it will remain.')){
-      D.notes=D.notes.filter(x=>x.id!==note.id);selNote=null;save();render();
-    }
-  };
+  $('#nSave').onclick=()=>{note.title=$('#nTitle').value.trim()||'Untitled';note.subjectId=$('#nSubj').value;note.body=$('#nBody').innerHTML;save();render()};
+  $('#nDel').onclick=()=>{if(confirm('Delete note?')){D.notes=D.notes.filter(x=>x.id!==note.id);selNote=null;save();render()}};
   $('#nGen').onclick=()=>{
-    note.title=$('#nTitle').value.trim()||note.title;
-    note.subjectId=$('#nSubj').value;
-    note.body=$('#nBody').innerHTML;
-    const lines=noteToText(note.body).split('\n').map(s=>s.trim());
-    let made=0,dup=0;
+    note.title=$('#nTitle').value.trim()||note.title;note.subjectId=$('#nSubj').value;note.body=$('#nBody').innerHTML;
+    const lines=noteToText(note.body).split('\n').map(s=>s.trim());let made=0,dup=0;
     for(let i=0;i<lines.length-1;i++){
       const q=lines[i].match(/^Q[:.]?\s*(.+)/i),a=lines[i+1].match(/^A[:.]?\s*(.+)/i);
-      if(q&&a){
-        if(D.flashcards.some(f=>f.q.toLowerCase()===q[1].trim().toLowerCase())){dup++;continue}
-        D.flashcards.push({id:uid(),q:q[1].trim(),a:a[1].trim(),subjectId:note.subjectId,noteId:note.id,iv:1,easyCount:0,hardStreak:0,reviews:0});
-        made++;i++;
-      }
+      if(q&&a){if(D.flashcards.some(f=>f.q.toLowerCase()===q[1].trim().toLowerCase())){dup++;continue}D.flashcards.push({id:uid(),q:q[1].trim(),a:a[1].trim(),subjectId:note.subjectId,noteId:note.id,iv:1,easyCount:0,hardStreak:0,reviews:0});made++;i++}
     }
-    save();
-    $('#nMsg').innerHTML=made?`<span style="color:var(--color-success)">${made} flashcard${made>1?'s':''} created</span>${dup?`, ${dup} duplicate${dup>1?'s':''} skipped`:''}`:'No new flashcards found. Make sure lines start with "Q:" and the next line with "A:".';
+    save();$('#nMsg').innerHTML=made?`<span style="color:var(--color-success)">${made} flashcard${made>1?'s':''} created</span>${dup?`, ${dup} duplicate${dup>1?'s':''} skipped`:''}`:'No Q:/A: pairs found.';
     setTimeout(()=>{const m=$('#nMsg');if(m)m.textContent=''},4000);
   };
 }
 
-/* ================================================================
-   FLASHCARDS
-================================================================ */
+/* FLASHCARDS */
 let fcFilter='',session=null;
 function renderFlashcards(pg){
-  const st=D.fcStats;
-  const mastered=D.flashcards.filter(c=>c.easyCount>=3).length;
-  const struggling=D.flashcards.filter(c=>c.hardStreak>=2).length;
+  const st=D.fcStats;const mastered=D.flashcards.filter(c=>c.easyCount>=3).length;const struggling=D.flashcards.filter(c=>c.hardStreak>=2).length;
   const subjectsInDeck=[...new Set(D.flashcards.map(c=>c.subjectId))];
   if(session){renderSession(pg);return}
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Flashcards</h2><p>Review with simple spaced repetition — Easy cards come back later, Hard cards repeat sooner.</p></div></div>
-  <div class="dash-grid" style="margin-bottom:24px">
-    <div class="card widget"><div class="widget-head"><h3>Review Statistics</h3></div>
-      <div class="stat-row">
-        <div><div class="stat-big" style="color:var(--color-accent)">${st.streak}</div><small style="color:var(--color-text-2)">Day streak</small></div>
-        <div><div class="stat-big">${st.reviews}</div><small style="color:var(--color-text-2)">Total reviews</small></div>
-      </div>
-      <div class="mini-list">
-        <div class="mini-item"><span>Cards mastered (Easy ×3)</span><b>${mastered} / ${D.flashcards.length}</b></div>
-        <div class="mini-item"><span>Struggling (Hard ×2 in a row)</span><b>${struggling}</b></div>
-      </div>
-    </div>
-    <div class="card widget"><div class="widget-head"><h3>Start a Session</h3></div>
-      <label class="field">Filter deck by subject
-        <select id="fcSubj"><option value="">All subjects</option>${subjectsInDeck.map(id=>`<option value="${id}"${fcFilter===id?' selected':''}>${esc(subjName(id))}</option>`).join('')}</select>
-      </label>
-      <button class="btn btn-primary" id="fcStart" style="justify-content:center">▶ Start Review</button>
-      <small style="color:var(--color-text-2);font-size:.8rem">${D.flashcards.filter(c=>!fcFilter||c.subjectId===fcFilter).length} cards in this deck</small>
-    </div>
-  </div>
-  ${D.flashcards.length?`<div class="page-head"><div><h2 style="font-size:1.2rem">Deck (${D.flashcards.length} cards)</h2></div></div>
-  <div class="card tt-wrap"><table class="tbl">
-    <thead><tr><th>Question</th><th>Subject</th><th>Source Note</th><th>Reviews</th><th>Level</th></tr></thead>
-    <tbody>${D.flashcards.filter(c=>!fcFilter||c.subjectId===fcFilter).map(c=>`
-      <tr><td><b>${esc(c.q)}</b></td><td>${esc(subjName(c.subjectId))}</td>
-      <td style="color:var(--color-text-2)">${esc(D.notes.find(n=>n.id===c.noteId)?.title||'—')}</td>
-      <td>${c.reviews}</td>
-      <td>${c.easyCount>=3?'<span class="pill g">Mastered</span>':c.hardStreak>=2?'<span class="pill r">Struggling</span>':'<span class="pill n">Learning</span>'}</td></tr>`).join('')}
-    </tbody></table></div>
-  <div style="margin-top:16px"><button class="btn btn-danger btn-sm" id="fcClear">Delete filtered cards</button></div>`
-  :'<div class="card empty">No flashcards yet. Open a note and use “Generate Flashcards” — lines starting with Q: and A: become cards.</div>'}`;
+  pg.innerHTML=`<div class="page-head"><div><h2>Flashcards</h2><p>Spaced repetition</p></div></div>
+  <div class="dash-grid" style="margin-bottom:24px"><div class="card widget"><div class="widget-head"><h3>Statistics</h3></div><div class="stat-row"><div><div class="stat-big" style="color:var(--color-accent)">${st.streak}</div><small style="color:var(--color-text-2)">Streak</small></div><div><div class="stat-big">${st.reviews}</div><small style="color:var(--color-text-2)">Reviews</small></div></div><div class="mini-list"><div class="mini-item"><span>Mastered</span><b>${mastered} / ${D.flashcards.length}</b></div><div class="mini-item"><span>Struggling</span><b>${struggling}</b></div></div></div>
+  <div class="card widget"><div class="widget-head"><h3>Start Session</h3></div><label class="field">Filter<select id="fcSubj"><option value="">All subjects</option>${subjectsInDeck.map(id=>`<option value="${id}"${fcFilter===id?' selected':''}>${esc(subjName(id))}</option>`).join('')}</select></label><button class="btn btn-primary" id="fcStart" style="justify-content:center">▶ Start Review</button><small style="color:var(--color-text-2);font-size:.8rem">${D.flashcards.filter(c=>!fcFilter||c.subjectId===fcFilter).length} cards</small></div></div>
+  ${D.flashcards.length?`<div class="page-head"><div><h2 style="font-size:1.2rem">Deck (${D.flashcards.length})</h2></div></div><div class="card tt-wrap"><table class="tbl"><thead><tr><th>Question</th><th>Subject</th><th>Reviews</th><th>Level</th></tr></thead><tbody>${D.flashcards.filter(c=>!fcFilter||c.subjectId===fcFilter).map(c=>`<tr><td><b>${esc(c.q)}</b></td><td>${esc(subjName(c.subjectId))}</td><td>${c.reviews}</td><td>${c.easyCount>=3?'<span class="pill g">Mastered</span>':c.hardStreak>=2?'<span class="pill r">Struggling</span>':'<span class="pill n">Learning</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">No flashcards yet. Create them from a note.</div>'}`;
   $('#fcSubj').onchange=e=>{fcFilter=e.target.value;render()};
-  if($('#fcStart'))$('#fcStart').onclick=()=>{
-    const deck=D.flashcards.filter(c=>!fcFilter||c.subjectId===fcFilter);
-    if(!deck.length){alert('This deck is empty.');return}
-    startSession(deck);
-    render();
-  };
-  const clr=$('#fcClear');
-  if(clr)clr.onclick=()=>{
-    if(confirm('Delete all flashcards in this filter?')){
-      D.flashcards=D.flashcards.filter(c=>c.subjectId!==fcFilter);
-      save();render();
-    }
-  };
+  if($('#fcStart'))$('#fcStart').onclick=()=>{const deck=D.flashcards.filter(c=>!fcFilter||c.subjectId===fcFilter);if(!deck.length){alert('Empty deck.');return}startSession(deck);render()};
 }
-function startSession(deck){
-  session={queue:[...deck],pos:0,total:deck.length,done:0,current:deck[0],revealed:false};
-  D.flashcards.forEach(c=>{if(deck.includes(c))c.iv=c.iv||1});
-  bumpStreak();
-}
-function bumpStreak(){
-  const st=D.fcStats,t=today();
-  if(st.lastDay===t)return;
-  const y=new Date();y.setDate(y.getDate()-1);
-  st.streak=st.lastDay===iso(y)?st.streak+1:1;
-  st.lastDay=t;save();
-}
+function startSession(deck){session={queue:[...deck],pos:0,total:deck.length,done:0,current:deck[0],revealed:false};bumpStreak()}
+function bumpStreak(){const st=D.fcStats,t=today();if(st.lastDay===t)return;const y=new Date();y.setDate(y.getDate()-1);st.streak=st.lastDay===iso(y)?st.streak+1:1;st.lastDay=t;save()}
 function renderSession(pg){
   const s=session;
-  if(!s.current){
-    const acc=s.total?Math.round(s.done/s.total*100):0;
-    pg.innerHTML=`<div class="fc-stage"><div class="fc-card">
-      <h2>Session complete</h2>
-      <p style="color:var(--color-text-2)">Reviewed ${s.done} of ${s.total} cards. Streak: ${D.fcStats.streak} day(s).</p>
-      <div class="rate-row"><button class="btn btn-primary" id="fcEnd2">Back to Flashcards</button></div>
-    </div></div>`;
-    $('#fcEnd2').onclick=()=>{session=null;render()};
-    return;
-  }
+  if(!s.current){pg.innerHTML=`<div class="fc-stage"><div class="fc-card"><h2>Session complete</h2><p style="color:var(--color-text-2)">Reviewed ${s.done} of ${s.total}.</p><div class="rate-row"><button class="btn btn-primary" id="fcEnd2">Back</button></div></div></div>`;$('#fcEnd2').onclick=()=>{session=null;render()};return}
   const c=s.current;
-  pg.innerHTML=`<div class="fc-stage">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <button class="btn btn-ghost btn-sm" id="fcQuit">✕ End Session</button>
-      <span class="pill n">${s.done+s.queue.length} remaining · ${esc(subjName(c.subjectId))}</span>
-    </div>
-    <div class="fc-card">
-      <div class="fc-q">${esc(c.q)}</div>
-      ${s.revealed?`<div class="fc-a">${esc(c.a)}</div>`:''}
-    </div>
-    ${s.revealed?`
-      <p style="margin-top:16px;color:var(--color-text-2);font-size:.86rem">How well did you know it?</p>
-      <div class="rate-row">
-        <button class="btn" style="background:var(--color-success-soft);color:var(--color-success)" data-rate="easy">😀 Easy</button>
-        <button class="btn" style="background:var(--color-warn-soft);color:var(--color-warn)" data-rate="medium">😐 Medium</button>
-        <button class="btn" style="background:var(--color-danger-soft);color:var(--color-danger)" data-rate="hard">😫 Hard</button>
-      </div>`:
-      `<div class="rate-row"><button class="btn btn-primary" id="fcReveal" style="min-width:160px;justify-content:center">Reveal Answer</button></div>`}
-  </div>`;
+  pg.innerHTML=`<div class="fc-stage"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><button class="btn btn-ghost btn-sm" id="fcQuit">✕ End</button><span class="pill n">${s.done+s.queue.length} remaining · ${esc(subjName(c.subjectId))}</span></div><div class="fc-card"><div class="fc-q">${esc(c.q)}</div>${s.revealed?`<div class="fc-a">${esc(c.a)}</div>`:''}</div>${s.revealed?`<div class="rate-row"><button class="btn" style="background:var(--color-success-soft);color:var(--color-success)" data-rate="easy">😀 Easy</button><button class="btn" style="background:var(--color-warn-soft);color:var(--color-warn)" data-rate="medium">😐 Medium</button><button class="btn" style="background:var(--color-danger-soft);color:var(--color-danger)" data-rate="hard">😫 Hard</button></div>`:`<div class="rate-row"><button class="btn btn-primary" id="fcReveal" style="min-width:160px;justify-content:center">Reveal</button></div>`}</div>`;
   $('#fcQuit').onclick=()=>{session=null;render()};
-  const rev=$('#fcReveal');
-  if(rev)rev.onclick=()=>{s.revealed=true;render()};
+  const rev=$('#fcReveal');if(rev)rev.onclick=()=>{s.revealed=true;render()};
   $$('[data-rate]').forEach(b=>b.onclick=()=>rate(c,b.dataset.rate));
 }
 function rate(c,level){
-  const s=session;
-  c.reviews++;D.fcStats.reviews++;
+  const s=session;c.reviews++;D.fcStats.reviews++;
   if(level==='easy'){c.easyCount++;c.hardStreak=0;c.iv=Math.min((c.iv||1)+2,8)}
   else if(level==='medium'){c.hardStreak=0;c.iv=Math.min((c.iv||1)+1,8)}
   else{c.hardStreak++;c.easyCount=0;c.iv=0}
-  s.queue.shift();
-  const skip=level==='hard'?1:c.iv;
-  const pos=Math.min(s.queue.length,skip);
-  s.queue.splice(pos,0,c);
-  s.done++;
-  s.current=s.queue[0]||null;
-  s.revealed=false;
-  save();render();
+  s.queue.shift();const skip=level==='hard'?1:c.iv;const pos=Math.min(s.queue.length,skip);s.queue.splice(pos,0,c);
+  s.done++;s.current=s.queue[0]||null;s.revealed=false;save();render();
+}
+
+/* ================================================================
+   SYLLABUS (tree: Subject → Unit → Topic → Concept)
+================================================================ */
+function renderSyllabus(pg){
+  if(!D.subjects.length){pg.innerHTML=`<div class="page-head"><div><h2>Syllabus</h2><p>Break down subjects into units, topics and concepts.</p></div></div><div class="card empty">Add a subject first.</div>`;return}
+  pg.innerHTML=`<div class="page-head"><div><h2>Syllabus</h2><p>Break down subjects into units, topics and concepts with mastery tracking.</p></div></div>
+  ${D.subjects.map(sub=>{
+    const syl=D.syllabus?.[sub.id]||[];
+    return `<div class="card" style="padding:20px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px"><span class="dot" style="background:${esc(sub.color)}"></span><h3>${esc(sub.name)}</h3><span class="pill n">${syl.length} unit${syl.length!==1?'s':''}</span></div>
+        <button class="btn btn-primary btn-sm" data-addunit="${sub.id}">+ Unit</button></div>
+      ${syl.length?syl.map((u,ui)=>`
+        <div style="background:var(--color-surface-2);border-radius:var(--radius-s);padding:12px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b style="font-size:.95rem">${esc(u.name)}</b>
+            <div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-addtopic="${sub.id}|${ui}">+ Topic</button>
+              <button class="btn btn-danger btn-sm" data-delunit="${sub.id}|${ui}">×</button></div></div>
+          ${u.topics?.length?u.topics.map((t,ti)=>`
+            <div style="margin-top:8px;padding-left:12px;border-left:2px solid var(--color-border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-size:.9rem">📌 ${esc(t.name)}</span>
+                <div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-addcon="${sub.id}|${ui}|${ti}">+ Concept</button>
+                  <button class="btn btn-danger btn-sm" data-deltopic="${sub.id}|${ui}|${ti}">×</button></div></div>
+              ${t.concepts?.length?t.concepts.map((c,ci)=>`
+                <div style="display:flex;align-items:center;gap:8px;padding:5px 0 5px 12px">
+                  <span class="dot" style="width:10px;height:10px;background:${masteryColor(c.mastery)}"></span>
+                  <span style="flex:1;font-size:.86rem">${esc(c.name)}</span>
+                  <span class="pill ${masteryPill(c.mastery)}">${masteryLabel(c.mastery)}</span>
+                  <button class="btn btn-ghost btn-sm" data-editcon="${sub.id}|${ui}|${ti}|${ci}">✏️</button>
+                  <button class="btn btn-danger btn-sm" data-delcon="${sub.id}|${ui}|${ti}|${ci}">×</button>
+                </div>`).join(''):'<div style="font-size:.78rem;color:var(--color-text-2);padding:4px 0 4px 12px">No concepts.</div>'}
+            </div>`).join(''):'<div style="font-size:.78rem;color:var(--color-text-2);padding:6px 0">No topics.</div>'}
+        </div>`).join(''):'<div style="font-size:.84rem;color:var(--color-text-2)">No units yet.</div>'}
+    </div>`;
+  }).join('')}`;
+  $$('[data-addunit]').forEach(b=>b.onclick=()=>{const name=prompt('Unit name:');if(!name)return;if(!D.syllabus)D.syllabus={};if(!D.syllabus[b.dataset.addunit])D.syllabus[b.dataset.addunit]=[];D.syllabus[b.dataset.addunit].push({id:uid(),name,topics:[]});save();render()});
+  $$('[data-addtopic]').forEach(b=>b.onclick=()=>{const[sid,ui]=b.dataset.addtopic.split('|');const name=prompt('Topic name:');if(!name)return;if(!D.syllabus[sid][+ui].topics)D.syllabus[sid][+ui].topics=[];D.syllabus[sid][+ui].topics.push({id:uid(),name,concepts:[]});save();render()});
+  $$('[data-addcon]').forEach(b=>b.onclick=()=>{const[sid,ui,ti]=b.dataset.addcon.split('|');const name=prompt('Concept name:');if(!name)return;if(!D.syllabus[sid][+ui].topics[+ti].concepts)D.syllabus[sid][+ui].topics[+ti].concepts=[];D.syllabus[sid][+ui].topics[+ti].concepts.push({id:uid(),name,mastery:'not_started',notes:''});save();render()});
+  $$('[data-delunit]').forEach(b=>b.onclick=()=>{const[sid,ui]=b.dataset.delunit.split('|');if(confirm('Delete unit?')){D.syllabus[sid].splice(+ui,1);save();render()}});
+  $$('[data-deltopic]').forEach(b=>b.onclick=()=>{const[sid,ui,ti]=b.dataset.deltopic.split('|');if(confirm('Delete topic?')){D.syllabus[sid][+ui].topics.splice(+ti,1);save();render()}});
+  $$('[data-delcon]').forEach(b=>b.onclick=()=>{const[sid,ui,ti,ci]=b.dataset.delcon.split('|');if(confirm('Delete concept?')){D.syllabus[sid][+ui].topics[+ti].concepts.splice(+ci,1);save();render()}});
+  $$('[data-editcon]').forEach(b=>b.onclick=()=>{
+    const[sid,ui,ti,ci]=b.dataset.editcon.split('|');const c=D.syllabus[sid][+ui].topics[+ti].concepts[+ci];
+    openModal('Edit Concept',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Name<input id="econName" value="${esc(c.name)}"></label><label class="field">Mastery<select id="econMast">${['not_started','learning','understanding','exam_ready','mastered'].map(m=>`<option value="${m}"${c.mastery===m?' selected':''}>${m.replace('_',' ')}</option>`).join('')}</select></label><label class="field">Notes<textarea id="econNotes" rows="2">${esc(c.notes||'')}</textarea></label><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="econSave">Save</button></div></div>`,
+    ()=>{$('#econSave').onclick=()=>{c.name=$('#econName').value.trim()||c.name;c.mastery=$('#econMast').value;c.notes=$('#econNotes').value;save();closeModal();render()}});
+  });
+}
+const masteryColor=m=>({not_started:'#B91C1C',learning:'#D97706',understanding:'#CA8A04',exam_ready:'#0E7490',mastered:'#16803C'})[m]||'#B91C1C';
+const masteryPill=m=>({not_started:'r',learning:'a',understanding:'a',exam_ready:'n',mastered:'g'})[m]||'r';
+const masteryLabel=m=>({not_started:'Not started',learning:'Learning',understanding:'Understanding',exam_ready:'Exam ready',mastered:'Mastered'})[m]||'Not started';
+
+/* ================================================================
+   MISTAKE BANK
+================================================================ */
+function renderMistakes(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Mistake Bank</h2><p>Learn from every error — log it, fix it, review it.</p></div><button class="btn btn-primary" id="addMist">+ Add Mistake</button></div>
+  ${D.mistakes.length?`<div style="display:flex;flex-direction:column;gap:12px">${D.mistakes.map(m=>`
+    <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="flex:1"><b>${esc(m.question)}</b>
+        ${m.correction?`<div style="margin-top:8px;padding:8px 10px;background:var(--color-success-soft);border-left:3px solid var(--color-success);border-radius:4px;font-size:.86rem"><b>Fix:</b> ${esc(m.correction)}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${m.subjectId?`<span class="pill n">${esc(subjName(m.subjectId))}</span>`:''}<span class="pill n">${m.date||''}</span></div></div>
+      <button class="btn btn-danger btn-sm" data-del="${m.id}">Delete</button></div></div>`).join('')}</div>`:'<div class="card empty">No mistakes logged yet. Every error is a learning opportunity.</div>'}`;
+  $('#addMist').onclick=()=>mistakeForm();
+  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete?')){D.mistakes=D.mistakes.filter(x=>x.id!==b.dataset.del);save();render()}});
+}
+function mistakeForm(){
+  openModal('Add Mistake',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Question / What went wrong<textarea id="mfQ" rows="2"></textarea></label><label class="field">Correction / Lesson<textarea id="mfC" rows="2"></textarea></label><label class="field">Subject<select id="mfS"><option value="">—</option>${subjOptions()}</select></label><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="mfSave">Add</button></div></div>`,
+  ()=>{$('#mfSave').onclick=()=>{const q=$('#mfQ').value.trim();if(!q){alert('Question required');return}D.mistakes.push({id:uid(),question:q,correction:$('#mfC').value.trim(),subjectId:$('#mfS').value,date:today()});save();closeModal();render()}});
+}
+
+/* ================================================================
+   PAST PAPERS
+================================================================ */
+function renderPastPapers(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Past Papers</h2><p>Track completed papers and upload scanned versions.</p></div><button class="btn btn-primary" id="addPP">+ Add Paper</button></div>
+  ${D.pastPapers.length?`<div class="card tt-wrap"><table class="tbl"><thead><tr><th>Title</th><th>Subject</th><th>Year</th><th>Score</th><th></th></tr></thead><tbody>${D.pastPapers.map(p=>`<tr><td><b>${esc(p.title)}</b></td><td>${esc(subjName(p.subjectId))}</td><td>${p.year||'—'}</td><td>${p.score?`<span class="pill ${p.score>=75?'g':p.score>=50?'a':'r'}">${p.score}%</span>`:'—'}</td><td><button class="btn btn-danger btn-sm" data-del="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">No past papers tracked yet.</div>'}`;
+  $('#addPP').onclick=()=>paperForm();
+  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete?')){D.pastPapers=D.pastPapers.filter(x=>x.id!==b.dataset.del);save();render()}});
+}
+function paperForm(){
+  openModal('Add Past Paper',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Title<input id="ppTitle" placeholder="e.g. Physics Paper 2 — 2023"></label><div class="form-grid"><label class="field">Subject<select id="ppSubj"><option value="">—</option>${subjOptions()}</select></label><label class="field">Year<input id="ppYear" type="number" min="2000" max="2030" placeholder="2023"></label></div><label class="field">Score % (optional)<input id="ppScore" type="number" min="0" max="100"></label><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="ppSave">Add</button></div></div>`,
+  ()=>{$('#ppSave').onclick=()=>{const t=$('#ppTitle').value.trim();if(!t){alert('Title required');return}D.pastPapers.push({id:uid(),title:t,subjectId:$('#ppSubj').value,year:$('#ppYear').value,score:parseInt($('#ppScore').value)||0});save();closeModal();render()}});
+}
+
+/* ================================================================
+   VIDEOS
+================================================================ */
+function renderVideos(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Videos</h2><p>Saved learning videos and playlists.</p></div><button class="btn btn-primary" id="addVid">+ Add Video</button></div>
+  ${D.videos.length?`<div class="dash-grid">${D.videos.map(v=>`<div class="card" style="padding:16px"><b>${esc(v.title)}</b>${v.subjectId?`<div style="font-size:.8rem;color:var(--color-text-2);margin-top:4px">${esc(subjName(v.subjectId))}</div>`:''}${v.url?`<a href="${esc(v.url)}" target="_blank" class="btn btn-ghost btn-sm" style="margin-top:10px">Open ↗</a>`:''}<div style="margin-top:8px"><button class="btn btn-danger btn-sm" data-del="${v.id}">Delete</button></div></div>`).join('')}</div>`:'<div class="card empty">No videos saved.</div>'}`;
+  $('#addVid').onclick=()=>openModal('Add Video',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Title<input id="vfT"></label><label class="field">URL<input id="vfU" placeholder="https://..."></label><label class="field">Subject<select id="vfS"><option value="">—</option>${subjOptions()}</select></label><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="(function(){const t=document.getElementById('vfT').value.trim();if(!t)return alert('Title required');D.videos.push({id:uid(),title:t,url:document.getElementById('vfU').value.trim(),subjectId:document.getElementById('vfS').value});save();closeModal();render()})()">Add</button></div></div>`);
+  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete?')){D.videos=D.videos.filter(x=>x.id!==b.dataset.del);save();render()}});
+}
+
+/* ================================================================
+   DOCUMENTS
+================================================================ */
+function renderDocuments(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Documents</h2><p>Notes, PDFs, cheat sheets — upload files (IndexedDB).</p></div><label class="btn btn-primary" style="cursor:pointer">+ Upload<input type="file" id="docFile" hidden multiple></label></div>
+  ${D.documents.length?`<div class="dash-grid">${D.documents.map(d=>`<div class="card" style="padding:16px"><b>${esc(d.title)}</b><div style="font-size:.78rem;color:var(--color-text-2);margin-top:4px">${d.fileName||''} · ${d.size?formatBytes(d.size):''}</div><div style="margin-top:10px;display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-dl="${d.id}">Download</button><button class="btn btn-danger btn-sm" data-del="${d.id}">Delete</button></div></div>`).join('')}</div>`:'<div class="card empty">No documents uploaded.</div>'}`;
+  $('#docFile').onchange=async e=>{for(const f of e.target.files){const id=uid();await idbPut(id,f);D.documents.push({id,title:f.name.replace(/\.[^.]+$/,''),fileName:f.name,size:f.size,subjectId:'',date:today()});}save();render()};
+  $$('[data-dl]').forEach(b=>b.onclick=async()=>{const d=D.documents.find(x=>x.id===b.dataset.dl);const blob=await idbGet(d.id);if(!blob){alert('File not found in storage.');return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.fileName||d.title;a.click();URL.revokeObjectURL(a.href)});
+  $$('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete?')){await idbDel(b.dataset.del);D.documents=D.documents.filter(x=>x.id!==b.dataset.del);save();render()}});
+}
+function formatBytes(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB'}
+
+/* ================================================================
+   INDEXEDDB helper
+================================================================ */
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('olcc_files',1);r.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(id,blob){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put(blob,id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function idbGet(id){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('files','readonly');const r=tx.objectStore('files').get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbDel(id){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+
+/* ================================================================
+   FOCUS TIMER
+================================================================ */
+let timerInt=null,timerSec=25*60,timerRunning=false;
+function renderTimer(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Focus Timer</h2><p>Pomodoro-style study timer — logs a session when it finishes.</p></div></div>
+  <div class="card" style="padding:32px;max-width:520px;margin:0 auto;text-align:center">
+    <div id="timerDisp" style="font-size:4rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--color-primary);letter-spacing:-2px">25:00</div>
+    <div class="form-grid" style="margin-top:16px"><label class="field">Minutes<input id="timerSet" type="number" min="1" max="120" value="25"></label><label class="field">Subject (optional)<select id="timerSubj"><option value="">—</option>${subjOptions()}</select></label></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="tStart">▶ Start</button>
+      <button class="btn btn-ghost" id="tPause">⏸ Pause</button>
+      <button class="btn btn-ghost" id="tReset">↺ Reset</button>
+    </div>
+    <div style="margin-top:24px;text-align:left"><b style="font-size:.9rem">Recent sessions</b>${D.studySessions.length?`<div class="mini-list" style="margin-top:8px">${D.studySessions.slice(-8).reverse().map(s=>`<div class="mini-item"><span>${esc(subjName(s.subjectId)||'General')}</span><span style="color:var(--color-text-2)">${s.duration} min · ${s.date}</span></div>`).join('')}</div>`:'<div class="empty" style="padding:12px">No sessions yet.</div>'}</div>
+  </div>`;
+  updateTimerDisp();
+  $('#tStart').onclick=()=>{if(timerRunning)return;timerRunning=true;timerInt=setInterval(()=>{timerSec--;updateTimerDisp();if(timerSec<=0){clearInterval(timerInt);timerRunning=false;D.studySessions.push({id:uid(),duration:Math.round(parseInt($('#timerSet').value)||25),subjectId:$('#timerSubj').value||'',date:today()});save();toast('⏰ Timer finished!');render()}},1000)};
+  $('#tPause').onclick=()=>{clearInterval(timerInt);timerRunning=false};
+  $('#tReset').onclick=()=>{clearInterval(timerInt);timerRunning=false;timerSec=(parseInt($('#timerSet').value)||25)*60;updateTimerDisp()};
+  $('#timerSet').onchange=e=>{if(!timerRunning){timerSec=(parseInt(e.target.value)||25)*60;updateTimerDisp()}};
+}
+function updateTimerDisp(){const el=$('#timerDisp');if(!el)return;const m=Math.floor(timerSec/60),s=timerSec%60;el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+
+/* ================================================================
+   CALENDAR
+================================================================ */
+let calCursor=new Date();
+function renderCalendar(pg){
+  const y=calCursor.getFullYear(),mo=calCursor.getMonth();
+  const first=new Date(y,mo,1);const last=new Date(y,mo+1,0);const startDay=first.getDay();const totalDays=last.getDate();
+  pg.innerHTML=`<div class="page-head"><div><h2>Calendar</h2><p>${new Date(y,mo).toLocaleString('en',{month:'long',year:'numeric'})}</p></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" id="calPrev">←</button><button class="btn btn-ghost btn-sm" id="calToday">Today</button><button class="btn btn-ghost btn-sm" id="calNext">→</button></div></div>
+  <div class="card" style="padding:16px"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.72rem;font-weight:700;color:var(--color-text-2);text-transform:uppercase;margin-bottom:6px">${['S','M','T','W','T','F','S'].map(d=>`<div>${d}</div>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${Array(startDay).fill(0).map(()=>'<div></div>').join('')}${Array.from({length:totalDays},(_,i)=>{const d=i+1;const dateStr=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const isToday=dateStr===today();const hasAtt=Object.keys(D.attendance).some(k=>k.startsWith(dateStr));const hasEvent=D.events.some(e=>e.date===dateStr);return `<div style="aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.84rem;background:${isToday?'var(--color-primary)':hasEvent?'var(--color-accent-soft)':'var(--color-surface-2)'};color:${isToday?'#fff':'var(--color-text)'};font-weight:${isToday?'700':'500'}">${d}${hasAtt?'<span style="font-size:.55rem;color:'+(isToday?'#fff':'var(--color-success)')+'">●</span>':''}</div>`}).join('')}</div></div>`;
+  $('#calPrev').onclick=()=>{calCursor=new Date(y,mo-1,1);render()};
+  $('#calNext').onclick=()=>{calCursor=new Date(y,mo+1,1);render()};
+  $('#calToday').onclick=()=>{calCursor=new Date();render()};
+}
+
+/* ================================================================
+   GENERIC LIST PAGE (Activities, Projects, Skills, Goals, Stories,
+   Universities, Essays, Recommendations, Scholarships, Evidence, Bookmarks)
+================================================================ */
+const LIST_CONFIG={
+  activities:{title:'Activities',sub:'Extracurriculars, clubs, sports, volunteering.',fields:[['name','Name'],['role','Role'],['description','Description']]},
+  projects:{title:'Projects',sub:'Personal or academic projects.',fields:[['name','Name'],['status','Status'],['description','Description']]},
+  skills:{title:'Skills',sub:'Track skills you are developing.',fields:[['name','Skill'],['level','Level (1-5)'],['evidence','Evidence']]},
+  goals:{title:'Goals',sub:'Short and long-term goals.',fields:[['title','Goal'],['target','Target'],['deadline','Deadline']]},
+  stories:{title:'Story Bank',sub:'Anecdotes and stories for essays/interviews.',fields:[['title','Title'],['body','Story'],['tags','Tags']]},
+  universities:{title:'Universities',sub:'Target universities and requirements.',fields:[['name','University'],['course','Course'],['country','Country'],['deadline','Deadline']]},
+  essays:{title:'Essays',sub:'Drafts and finished essays.',fields:[['title','Title'],['status','Status'],['body','Content']]},
+  recommendations:{title:'Recommendations',sub:'Teachers to ask for references.',fields:[['teacher','Teacher'],['subject','Subject'],['status','Status'],['notes','Notes']]},
+  scholarships:{title:'Scholarships',sub:'Scholarship opportunities.',fields:[['name','Name'],['amount','Amount'],['deadline','Deadline'],['status','Status']]},
+  evidence:{title:'Evidence',sub:'Proof of achievements, certificates, awards.',fields:[['title','Title'],['description','Description']]},
+  bookmarks:{title:'Bookmarks',sub:'Saved links for revision.',fields:[['title','Title'],['url','URL'],['tags','Tags']]}
+};
+function renderGenericList(key){
+  return function(pg){
+    const cfg=LIST_CONFIG[key];const list=D[key]||[];
+    pg.innerHTML=`<div class="page-head"><div><h2>${cfg.title}</h2><p>${cfg.sub}</p></div><button class="btn btn-primary" id="addBtn">+ Add</button></div>
+    ${list.length?`<div style="display:flex;flex-direction:column;gap:10px">${list.map(item=>`
+      <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div style="flex:1">${cfg.fields.map(([f,label])=>item[f]?`<div style="margin-bottom:4px"><span style="font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:600">${label}:</span> <span style="font-size:.9rem">${esc(item[f])}</span></div>`:'').join('')}</div>
+        <button class="btn btn-danger btn-sm" data-del="${item.id}">Delete</button></div></div>`).join('')}</div>`:'<div class="card empty">Nothing here yet. Click "+ Add" to start.</div>'}`;
+    $('#addBtn').onclick=()=>{
+      openModal(`Add ${cfg.title.slice(0,-1)||cfg.title}`,`<div style="display:flex;flex-direction:column;gap:12px">${cfg.fields.map(([f,label])=>`<label class="field">${label}<input id="gf_${f}"></label>`).join('')}<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="gfSave">Add</button></div></div>`,
+      ()=>{$('#gfSave').onclick=()=>{const obj={id:uid(),date:today()};cfg.fields.forEach(([f])=>obj[f]=$('#gf_'+f).value.trim());if(!obj[cfg.fields[0][0]]){alert('First field is required');return}D[key].push(obj);save();closeModal();render()}});
+    };
+    $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete?')){D[key]=D[key].filter(x=>x.id!==b.dataset.del);save();render()}});
+  };
+}
+
+/* ================================================================
+   PROFILE
+================================================================ */
+const PROFILE_FIELDS=[
+  ['interests','Interests'],['passions','Passions'],['values','Values'],['motivations','Motivations'],
+  ['strengths','Strengths'],['weaknesses','Weaknesses'],['curiosities','Curiosities'],
+  ['beliefs','Beliefs'],['goals','Long-term goals'],['problems','Problems you want to solve'],
+  ['changedMind','What changed your mind recently'],['experiences','Formative experiences']
+];
+function renderProfile(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Profile</h2><p>Know yourself — for essays, interviews and applications.</p></div></div>
+  <div class="card" style="padding:24px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+    ${PROFILE_FIELDS.map(([k,label])=>`<label class="field">${label}<textarea id="pf_${k}" rows="2">${esc(D.profile?.[k]||'')}</textarea></label>`).join('')}
+  </div><div style="margin-top:16px"><button class="btn btn-primary" id="pfSave">Save Profile</button></div></div>`;
+  $('#pfSave').onclick=()=>{PROFILE_FIELDS.forEach(([k])=>{if(!D.profile)D.profile={};D.profile[k]=$('#pf_'+k).value});save();toast('Profile saved')};
+}
+
+/* ================================================================
+   HABITS
+================================================================ */
+function renderHabits(pg){
+  pg.innerHTML=`<div class="page-head"><div><h2>Habits</h2><p>Build consistency — check off each day.</p></div><button class="btn btn-primary" id="addHab">+ New Habit</button></div>
+  ${D.habits.length?`<div class="dash-grid">${D.habits.map(h=>{
+    const checked=h.lastChecked===today();
+    return `<div class="card" style="padding:20px"><b>${esc(h.name)}</b><div style="font-size:.8rem;color:var(--color-text-2);margin-top:4px">🔥 Streak: ${h.streak||0} day${h.streak!==1?'s':''}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><input type="checkbox" ${checked?'checked':''} data-check="${h.id}" style="width:20px;height:20px;accent-color:var(--color-primary)"><span style="font-size:.85rem">${checked?'Done today':'Not done today'}</span></div>
+      <button class="btn btn-danger btn-sm" style="margin-top:10px" data-del="${h.id}">Delete</button></div>`;
+  }).join('')}</div>`:'<div class="card empty">No habits yet. Start small.</div>'}`;
+  $('#addHab').onclick=()=>{const name=prompt('Habit name:');if(!name)return;D.habits.push({id:uid(),name,streak:0,lastChecked:null,history:{}});save();render()};
+  $$('[data-check]').forEach(cb=>cb.onchange=()=>{
+    const h=D.habits.find(x=>x.id===cb.dataset.check);const t=today();
+    if(h.lastChecked===t){h.lastChecked=null;h.streak=Math.max(0,(h.streak||0)-1)}
+    else{const y=new Date();y.setDate(y.getDate()-1);h.streak=h.lastChecked===iso(y)?(h.streak||0)+1:1;h.lastChecked=t}
+    if(!h.history)h.history={};h.history[t]=!!h.lastChecked;save();render();
+  });
+  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete?')){D.habits=D.habits.filter(x=>x.id!==b.dataset.del);save();render()}});
+}
+
+/* ================================================================
+   MOOD TRACKER
+================================================================ */
+const MOODS=['😊','😌','😐','😔','😢','😡','🤔','😄','😴','🤗'];
+function renderMood(pg){
+  const t=today();const tm=D.moodLog.find(m=>m.date===t);
+  pg.innerHTML=`<div class="page-head"><div><h2>Mood Tracker</h2><p>How are you feeling today?</p></div></div>
+  <div class="card" style="padding:24px;margin-bottom:20px"><b>Today</b>${tm?`<div style="font-size:3rem;margin:8px 0">${tm.mood}</div><div style="color:var(--color-text-2);font-size:.9rem">${esc(tm.note||'')}</div>`:'<div style="color:var(--color-text-2);margin:10px 0">No mood logged today.</div>'}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${MOODS.map(m=>`<button class="chip-btn" data-mood="${m}" style="font-size:1.4rem;padding:6px 10px">${m}</button>`).join('')}</div>
+  <input id="moodNote" placeholder="Add a note (optional)" style="margin-top:12px;padding:9px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg);width:100%">
+  <div style="margin-top:12px"><button class="btn btn-primary" id="moodSave">Save Mood</button></div></div>
+  <div class="card" style="padding:20px"><b>Recent moods</b>${D.moodLog.length?`<div class="mini-list" style="margin-top:10px">${D.moodLog.slice(-15).reverse().map(m=>`<div class="mini-item"><span style="font-size:1.3rem">${m.mood}</span><span style="flex:1;margin:0 10px;font-size:.85rem;color:var(--color-text-2)">${esc(m.note||'')}</span><span style="font-size:.75rem;color:var(--color-text-2)">${m.date}</span></div>`).join('')}</div>`:'<div class="empty">No moods logged yet.</div>'}</div>`;
+  let sel='';
+  $$('[data-mood]').forEach(b=>b.onclick=()=>{sel=b.dataset.mood;$$('[data-mood]').forEach(x=>x.style.background='');b.style.background='var(--color-primary-soft)'});
+  $('#moodSave').onclick=()=>{if(!sel){alert('Pick a mood first.');return}D.moodLog=D.moodLog.filter(m=>m.date!==t);D.moodLog.push({date:t,mood:sel,note:$('#moodNote').value.trim()});save();toast('Mood saved');render()};
+}
+
+/* ================================================================
+   GRADE CALCULATOR
+================================================================ */
+function renderGradeCalc(pg){
+  const courses=D.gradeCalc.courses||[];
+  let tw=0,ts=0;courses.forEach(c=>{tw+=+c.weight;ts+=c.score*c.weight});
+  const avg=tw?(ts/tw).toFixed(1):'—';
+  pg.innerHTML=`<div class="page-head"><div><h2>Grade Calculator</h2><p>Weighted average of your courses.</p></div><button class="btn btn-primary" id="addCourse">+ Add Course</button></div>
+  ${courses.length?`<div class="card" style="padding:20px;margin-bottom:16px;text-align:center"><div style="font-size:2.4rem;font-weight:700;font-family:'Playfair Display',serif;color:${avg==='—'?'var(--color-text-2)':pctClass(parseFloat(avg))}">${avg}%</div><div style="font-size:.84rem;color:var(--color-text-2)">Weighted average</div></div>
+  <div class="card tt-wrap"><table class="tbl"><thead><tr><th>Course</th><th>Score</th><th>Weight</th><th></th></tr></thead><tbody>${courses.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.score}%</td><td>${c.weight}</td><td><button class="btn btn-danger btn-sm" data-del="${c.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">No courses added. Add one to calculate your average.</div>'}`;
+  $('#addCourse').onclick=()=>openModal('Add Course',`<div style="display:flex;flex-direction:column;gap:12px"><label class="field">Name<input id="gcName"></label><div class="form-grid"><label class="field">Score %<input id="gcScore" type="number" min="0" max="100"></label><label class="field">Weight<input id="gcWeight" type="number" min="0" step="0.5" value="1"></label></div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="(function(){const n=document.getElementById('gcName').value.trim();if(!n)return alert('Name required');if(!D.gradeCalc.courses)D.gradeCalc.courses=[];D.gradeCalc.courses.push({id:uid(),name:n,score:parseFloat(document.getElementById('gcScore').value)||0,weight:parseFloat(document.getElementById('gcWeight').value)||1});save();closeModal();render()})()">Add</button></div></div>`);
+  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete?')){D.gradeCalc.courses=D.gradeCalc.courses.filter(x=>x.id!==b.dataset.del);save();render()}});
 }
 
 /* ================================================================
@@ -977,57 +893,25 @@ function rate(c,level){
 ================================================================ */
 function renderSettings(pg){
   const s=D.settings,hasPw=!!localStorage.getItem('olcc_pw');
-  pg.innerHTML=`
-  <div class="page-head"><div><h2>Settings</h2><p>Personalise the app and manage your data</p></div></div>
-  <div class="card set-group">
-    <div class="set-row"><div><b>Password Lock</b><small>${hasPw?'A password is set. You are prompted on launch.':'No password set. The app opens freely.'}</small></div>
-      ${hasPw?'<button class="btn btn-ghost" id="lockNow">Lock Now</button>':''}
-    </div>
-    ${hasPw?`
-    <div class="set-row" style="flex-direction:column;align-items:stretch;gap:10px">
-      <b>Change Password</b>
-      <div class="form-grid">
-        <label class="field">Current Password<input type="password" id="pwCur"></label>
-        <label class="field">New Password<input type="password" id="pwNew"></label>
-      </div>
-      <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="pwChange">Change</button><button class="btn btn-danger btn-sm" id="pwRemove">Remove Password</button></div>
-    </div>`:`
-    <div class="set-row" style="flex-direction:column;align-items:stretch;gap:10px">
-      <b>Set Password</b><small>You will need it to open the app. There is no recovery — remember it well.</small>
-      <div class="form-grid">
-        <label class="field">New Password<input type="password" id="pwSet1"></label>
-        <label class="field">Repeat Password<input type="password" id="pwSet2"></label>
-      </div>
-      <button class="btn btn-primary btn-sm" id="pwSet" style="align-self:flex-start">Set Password</button>
-    </div>`}
-    <div class="lock-err" id="pwMsg"></div>
-  </div>
-  <div class="card set-group">
-    <div class="set-row"><div><b>Dark Mode</b><small>Easier on the eyes at night</small></div>
-      <label class="switch"><input type="checkbox" id="setDark" ${s.dark?'checked':''}><i></i></label></div>
-    <div class="set-row"><div><b>Accent Colour</b><small>Default: Royal Purple &amp; Gold</small></div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <input type="color" id="setAccent" value="${s.accent}" title="Primary accent">
-        <input type="color" id="setAccent2" value="${s.accent2}" title="Highlight accent">
-        <button class="btn btn-ghost btn-sm" id="setAccentReset">Reset</button></div></div>
-    <div class="set-row"><div><b>Font Size</b><small>Large text for comfortable reading</small></div>
-      <div style="display:flex;gap:6px">
-        <button class="chip-btn${s.fontSize==='normal'?' on':''}" data-fs="normal">Normal</button>
-        <button class="chip-btn${s.fontSize==='large'?' on':''}" data-fs="large">Large</button></div></div>
-  </div>
-  <div class="card set-group">
-    <div class="set-row"><div><b>Export Data</b><small>Download everything as a JSON backup</small></div>
-      <button class="btn btn-ghost" id="expBtn">Export JSON</button></div>
-    <div class="set-row"><div><b>Import Data</b><small>Restore from a JSON backup (replaces current data)</small></div>
-      <label class="btn btn-ghost" style="cursor:pointer">Import JSON<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
-  </div>`;
+  pg.innerHTML=`<div class="page-head"><div><h2>Settings</h2><p>Personalise the app and manage your data</p></div></div>
+  <div class="card set-group"><div class="set-row"><div><b>Password Lock</b><small>${hasPw?'A password is set. You are prompted on launch.':'No password set. The app opens freely.'}</small></div>${hasPw?'<button class="btn btn-ghost" id="lockNow">Lock Now</button>':''}</div>
+    ${hasPw?`<div class="set-row" style="flex-direction:column;align-items:stretch;gap:10px"><b>Change Password</b><div class="form-grid"><label class="field">Current<input type="password" id="pwCur"></label><label class="field">New<input type="password" id="pwNew"></label></div><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="pwChange">Change</button><button class="btn btn-danger btn-sm" id="pwRemove">Remove Password</button></div></div>`:`<div class="set-row" style="flex-direction:column;align-items:stretch;gap:10px"><b>Set Password</b><small>You will need it to open the app. There is no recovery.</small><div class="form-grid"><label class="field">New<input type="password" id="pwSet1"></label><label class="field">Repeat<input type="password" id="pwSet2"></label></div><button class="btn btn-primary btn-sm" id="pwSet" style="align-self:flex-start">Set Password</button></div>`}
+    <div class="lock-err" id="pwMsg"></div></div>
+  <div class="card set-group"><div class="set-row"><div><b>Dark Mode</b><small>Easier on the eyes at night</small></div><label class="switch"><input type="checkbox" id="setDark" ${s.dark?'checked':''}><i></i></label></div>
+    <div class="set-row"><div><b>Accent Colours</b><small>Primary and highlight</small></div><div style="display:flex;gap:10px;align-items:center"><input type="color" id="setAccent" value="${s.accent}"><input type="color" id="setAccent2" value="${s.accent2}"><button class="btn btn-ghost btn-sm" id="setAccentReset">Reset</button></div></div>
+    <div class="set-row"><div><b>Font Size</b><small>Large is easier to read</small></div><div style="display:flex;gap:6px"><button class="chip-btn${s.fontSize==='normal'?' on':''}" data-fs="normal">Normal</button><button class="chip-btn${s.fontSize==='large'?' on':''}" data-fs="large">Large</button></div></div></div>
+  <div class="card set-group"><div class="set-row"><div><b>Export Data</b><small>Download everything as a JSON backup</small></div><button class="btn btn-ghost" id="expBtn">Export JSON</button></div>
+    <div class="set-row"><div><b>Import Data</b><small>Restore from backup (replaces current data)</small></div><label class="btn btn-ghost" style="cursor:pointer">Import<input type="file" id="impFile" accept=".json,application/json" hidden></label></div></div>`;
   const msg=t=>{$('#pwMsg').textContent=t;setTimeout(()=>{const m=$('#pwMsg');if(m)m.textContent=''},4000)};
   if($('#lockNow'))$('#lockNow').onclick=lockShow;
   if($('#pwSet'))$('#pwSet').onclick=async()=>{
     const a=$('#pwSet1').value,b=$('#pwSet2').value;
     if(a.length<4)return msg('Password must be at least 4 characters.');
     if(a!==b)return msg('Passwords do not match.');
-    localStorage.setItem('olcc_pw',await sha256(a));render();msg('Password set.');
+    localStorage.setItem('olcc_pw',await sha256(a));
+    render();
+    lockShow();
+    toast('Password set — app locked');
   };
   if($('#pwChange'))$('#pwChange').onclick=async()=>{
     const cur=$('#pwCur').value,nw=$('#pwNew').value;
@@ -1044,41 +928,89 @@ function renderSettings(pg){
   $('#setAccent2').oninput=e=>{s.accent2=e.target.value;save();applySettings()};
   $('#setAccentReset').onclick=()=>{s.accent='#6B21A8';s.accent2='#F59E0B';save();applySettings();render()};
   $$('[data-fs]').forEach(b=>b.onclick=()=>{s.fontSize=b.dataset.fs;save();applySettings();render()});
-  $('#expBtn').onclick=()=>{
-    const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=`olcc-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);
-  };
-  $('#impFile').onchange=e=>{
-    const f=e.target.files[0];if(!f)return;
-    const r=new FileReader();
-    r.onload=()=>{
-      try{
-        const obj=JSON.parse(r.result);
-        if(typeof obj!=='object'||!('settings'in obj))throw 0;
-        D=deepMerge(DEFAULT_DATA,obj);save();applySettings();render();
-        alert('Data imported successfully.');
-      }catch(_){alert('That file does not look like a valid backup.')}
-    };
-    r.readAsText(f);
-  };
+  $('#expBtn').onclick=()=>{const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`olcc-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href)};
+  $('#impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result);if(typeof obj!=='object'||!('settings'in obj))throw 0;D=deepMerge(DEFAULT_DATA,obj);save();applySettings();render();toast('Data imported')}catch(_){alert('Invalid backup file.')}};r.readAsText(f)};
 }
 
-/* ---------- Router ---------- */
-const RENDERERS={dashboard:renderDashboard,timetable:renderTimetable,attendance:renderAttendance,subjects:renderSubjects,tasks:renderTasks,notes:renderNotes,flashcards:renderFlashcards,settings:renderSettings};
+/* ================================================================
+   GLOBAL SEARCH (Ctrl+K)
+================================================================ */
+function globalSearch(){
+  openModal('🔍 Search Everything',`<input class="search-box" id="gsInput" placeholder="Search notes, tasks, mistakes, flashcards, papers..." autofocus><div id="gsResults"></div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>`,
+  ()=>{
+    const inp=$('#gsInput');const res=$('#gsResults');
+    const run=()=>{
+      const q=inp.value.toLowerCase().trim();
+      if(!q){res.innerHTML='<div class="empty">Start typing...</div>';return}
+      const items=[];
+      D.notes.forEach(n=>{if(n.title.toLowerCase().includes(q)||noteToText(n.body).toLowerCase().includes(q))items.push({type:'Note',title:n.title,page:'notes'})});
+      D.tasks.forEach(t=>{if(t.title.toLowerCase().includes(q))items.push({type:'Task',title:t.title,page:'tasks'})});
+      D.mistakes.forEach(m=>{if(m.question.toLowerCase().includes(q))items.push({type:'Mistake',title:m.question,page:'mistakes'})});
+      D.flashcards.forEach(f=>{if(f.q.toLowerCase().includes(q)||f.a.toLowerCase().includes(q))items.push({type:'Flashcard',title:f.q,page:'flashcards'})});
+      D.pastPapers.forEach(p=>{if(p.title.toLowerCase().includes(q))items.push({type:'Past Paper',title:p.title,page:'pastpapers'})});
+      D.videos.forEach(v=>{if(v.title.toLowerCase().includes(q))items.push({type:'Video',title:v.title,page:'videos'})});
+      D.subjects.forEach(s=>{if(s.name.toLowerCase().includes(q))items.push({type:'Subject',title:s.name,page:'subjects'})});
+      D.timetable.forEach(c=>{if(c.subject.toLowerCase().includes(q))items.push({type:'Class',title:`${c.subject} (${DAYS[c.day]})`,page:'timetable'})});
+      Object.entries(LIST_CONFIG).forEach(([key,cfg])=>{D[key].forEach(item=>{const txt=cfg.fields.map(([f])=>item[f]||'').join(' ').toLowerCase();if(txt.includes(q))items.push({type:cfg.title.slice(0,-1)||cfg.title,title:item[cfg.fields[0][0]]||'—',page:key})})});
+      res.innerHTML=items.length?items.slice(0,30).map(it=>`<div class="search-result" data-page="${it.page}"><b>${esc(it.title)}</b><small>${it.type}</small></div>`).join(''):'<div class="empty">No results.</div>';
+      $$('.search-result').forEach(el=>el.onclick=()=>{closeModal();showPage(el.dataset.page)});
+    };
+    inp.addEventListener('input',run);run();setTimeout(()=>inp.focus(),50);
+  });
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();globalSearch()}});
+
+/* ================================================================
+   ROUTER + BOOTSTRAP
+================================================================ */
+const RENDERERS={
+  dashboard:renderDashboard,timetable:renderTimetable,attendance:renderAttendance,
+  subjects:renderSubjects,syllabus:renderSyllabus,tasks:renderTasks,notes:renderNotes,
+  flashcards:renderFlashcards,mistakes:renderMistakes,pastpapers:renderPastPapers,
+  videos:renderVideos,documents:renderDocuments,timer:renderTimer,calendar:renderCalendar,
+  activities:renderGenericList('activities'),projects:renderGenericList('projects'),
+  skills:renderGenericList('skills'),profile:renderProfile,goals:renderGenericList('goals'),
+  stories:renderGenericList('stories'),universities:renderGenericList('universities'),
+  essays:renderGenericList('essays'),recommendations:renderGenericList('recommendations'),
+  scholarships:renderGenericList('scholarships'),evidence:renderGenericList('evidence'),
+  habits:renderHabits,mood:renderMood,bookmarks:renderGenericList('bookmarks'),
+  gradecalc:renderGradeCalc,settings:renderSettings
+};
+
 function render(){
   const pg=$('#pg-'+current);
-  RENDERERS[current](pg);
+  if(pg&&RENDERERS[current])RENDERERS[current](pg);
 }
+
 $('#pages').innerHTML=PAGES.map(([id])=>`<div class="page" id="pg-${id}"></div>`).join('');
 applySettings();
 buildNav();
-renderDashboard($('#pg-dashboard'));
+
+// Show dashboard on first load
 $('#pg-dashboard').classList.add('active');
+renderDashboard($('#pg-dashboard'));
+
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-go]');
   if(a){e.preventDefault();showPage(a.dataset.go)}
 });
+
+// FAB — opens context-appropriate add-modal
+$('#fab').onclick=()=>{
+  const map={
+    timetable:()=>classForm(),tasks:()=>taskForm(),subjects:()=>subjectForm(),
+    mistakes:()=>mistakeForm(),pastpapers:()=>paperForm(),
+    habits:()=>{const n=prompt('Habit name:');if(n){D.habits.push({id:uid(),name:n,streak:0,lastChecked:null,history:{}});save();render()}},
+    notes:()=>{if(!D.subjects.length){alert('Add a subject first.');return}const n={id:uid(),title:'Untitled note',subjectId:D.subjects[0].id,date:today(),body:''};D.notes.push(n);selNote=n.id;save();render()},
+    videos:()=>{const t=prompt('Video title:');if(!t)return;const u=prompt('URL (optional):')||'';D.videos.push({id:uid(),title:t,url:u,subjectId:''});save();render()},
+    gradecalc:()=>{const n=prompt('Course name:');if(!n)return;const s=parseFloat(prompt('Score %:')||'0');const w=parseFloat(prompt('Weight:')||'1');if(!D.gradeCalc.courses)D.gradeCalc.courses=[];D.gradeCalc.courses.push({id:uid(),name:n,score:s,weight:w});save();render()}
+  };
+  const fn=map[current];
+  if(fn)fn();else{showPage('dashboard');toast('Tip: use the + buttons on each page')}
+};
+
+// First-paint lock check
+if(localStorage.getItem('olcc_pw'))lockShow();
 </script>
 </body>
 </html>
