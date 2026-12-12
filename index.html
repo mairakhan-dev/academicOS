@@ -9819,9 +9819,8 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
     };
 })();
 
-
 // ================================================================
-//  PASSWORD LOGIN — no recovery code needed
+//  PASSWORD LOGIN — clean, no recovery code
 // ================================================================
 
 (function () {
@@ -9865,7 +9864,7 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
         localStorage.setItem(PW_KEY, await sha256(pw1));
         sessionStorage.setItem('olevel_unlocked', '1');
         closeModal();
-        toast('🔒 Password set — app is now locked on next open', 'success');
+        toast('🔒 Password set — app will lock on next open', 'success');
         renderPage('settings');
     };
 
@@ -9920,25 +9919,31 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
         renderPage('settings');
     };
 
-    // ---------- lock app now ----------
+    // ---------- lock now ----------
     window.lockApp = function () {
         if (!hasPassword()) { toast('Set a password first.', 'error'); return; }
         sessionStorage.removeItem('olevel_unlocked');
         location.reload();
     };
 
-    // ---------- patch Settings: remove recovery/old export-import ----------
+    // ---------- patch Settings: remove ALL old export/recovery stuff ----------
     const _origRenderSettings = window.renderSettings;
     window.renderSettings = function () {
         let html = _origRenderSettings.apply(this, arguments);
 
-        // remove old Export / Import buttons + file input
+        // Strip old Export / Import JSON buttons + file input
         html = html.replace(
-            /<button class="btn btn-sm btn-outline" onclick="exportData\(\)">[^<]*<\/button>\s*<button class="btn btn-sm btn-outline" onclick="document\.getElementById\('importInput'\)\.click\(\)">[^<]*<\/button>\s*<input type="file" id="importInput"[^>]*\/>/g,
+            /<button class="btn btn-sm btn-outline" onclick="exportData\(\)">[\s\S]*?<\/button>\s*<button class="btn btn-sm btn-outline" onclick="document\.getElementById\('importInput'\)\.click\(\)">[\s\S]*?<\/button>\s*<input type="file" id="importInput"[^>]*\/?>/g,
             ''
         );
 
-        // security card — password only
+        // Strip ANY recovery-code card that may have been injected before
+        html = html.replace(
+            /<div class="card mt-2">\s*<div style="font-weight:600;margin-bottom:0\.5rem;">🔑 Recovery Code<\/div>[\s\S]*?<\/div>\s*<\/div>/g,
+            ''
+        );
+
+        // Build security card (password only)
         const pwBtn = hasPassword()
             ? `<button class="btn btn-sm btn-outline" onclick="changePassword()">🔒 Change Password</button>
          <button class="btn btn-sm btn-danger" onclick="removePassword()">Remove Password</button>
@@ -9949,16 +9954,20 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
       <div class="card mt-2">
         <div style="font-weight:600;margin-bottom:0.5rem;">🔒 Security</div>
         <div class="text-sm text-muted" style="margin-bottom:0.6rem;">
-          ${hasPassword() ? 'Password is set. You will be asked for it every time you open the app.' : 'No password set. Set one to lock the app with a password.'}
+          ${hasPassword() ? 'Password is set. You will be asked for it every time you open the app.' : 'No password set. Set one to lock the app.'}
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           ${pwBtn}
         </div>
       </div>`;
 
-        const anchor = '<div class="card mt-2">\n              <div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>';
-        if (html.includes(anchor)) html = html.replace(anchor, card + anchor);
-        else html += card;
+        // insert before Storage Manager
+        const anchor = /<div class="card mt-2">\s*<div style="font-weight:600;margin-bottom:0\.5rem;">💾 Storage Manager<\/div>/;
+        if (anchor.test(html)) {
+            html = html.replace(anchor, card + '<div class="card mt-2"><div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>');
+        } else {
+            html += card;
+        }
 
         return html;
     };
