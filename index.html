@@ -9818,14 +9818,15 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
         return html;
     };
 })();
-        </script>
-    <script>
-    // ================================================================
-//  RECOVERY CODE — compact password-style backup/restore add-on
+
+
+
+        // ================================================================
+//  PASSWORD + RECOVERY CODE — replaces old export/import
 // ================================================================
 
 (function () {
-    // ---- helpers: bytes <-> base64url ----
+    // ---------- crypto helpers ----------
     function bytesToB64url(bytes) {
         let bin = '';
         bytes.forEach(b => bin += String.fromCharCode(b));
@@ -9840,41 +9841,51 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
         return out;
     }
 
-    // ---- compress + encode a JS object into a recovery code ----
-    async function encodeRecoveryCode(obj) {
-        const json = JSON.stringify(obj);
-        const raw = new TextEncoder().encode(json);
-        // gzip via CompressionStream where available, else raw
-        let packed = raw;
-        if (typeof CompressionStream !== 'undefined') {
-            const cs = new CompressionStream('gzip');
-            const writer = cs.writable.getWriter();
-            writer.write(raw);
-            writer.close();
-            packed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
-        }
-        return bytesToB64url(packed);
+    async function sha256(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return bytesToB64url(new Uint8Array(buf));
     }
 
-    async function decodeRecoveryCode(code) {
-        const bytes = b64urlToBytes(code.replace(/\s+/g, ''));
-        let unpacked = bytes;
-        if (typeof DecompressionStream !== 'undefined') {
-            try {
-                const ds = new DecompressionStream('gzip');
-                const writer = ds.writable.getWriter();
-                writer.write(bytes);
-                writer.close();
-                unpacked = new Uint8Array(await new Response(ds.readable).arrayBuffer());
-            } catch (_) { /* not gzipped, use raw */ }
-        }
-        const json = new TextDecoder().decode(unpacked);
-        return JSON.parse(json);
+    // AES-GCM encrypt/decrypt with PBKDF2-derived key
+    async function deriveKey(password, salt, iterations = 150000) {
+        const baseKey = await crypto.subtle.importKey(
+            'raw', new TextEncoder().encode(password),
+            { name: 'PBKDF2' }, false, ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+            baseKey,
+            { name: 'AES-GCM', length: 256 },
+            false, ['encrypt', 'decrypt']
+        );
     }
 
-    // ---- pretty formatting: split into password-like groups ----
+    async function encryptWithPassword(obj, password) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(password, salt);
+        const plaintext = new TextEncoder().encode(JSON.stringify(obj));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext);
+        // pack: salt(16) + iv(12) + cipher
+        const out = new Uint8Array(salt.length + iv.length + cipher.byteLength);
+        out.set(salt, 0);
+        out.set(iv, salt.length);
+        out.set(new Uint8Array(cipher), salt.length + iv.length);
+        return bytesToB64url(out);
+    }
+
+    async function decryptWithPassword(code, password) {
+        const bytes = b64urlToBytes(code);
+        const salt = bytes.slice(0, 16);
+        const iv = bytes.slice(16, 28);
+        const cipher = bytes.slice(28);
+        const key = await deriveKey(password, salt);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+        return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    // ---------- format helpers ----------
     function formatCode(b64) {
-        // chunk into 4-char groups with a prefix
         const chunks = b64.match(/.{1,4}/g) || [b64];
         return 'OLEV-' + chunks.join('-');
     }
@@ -9882,43 +9893,137 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
         return formatted.replace(/^OLEV-/i, '').replace(/-/g, '');
     }
 
-    // ---- copy helper ----
-    async function copyText(text) {
-        try {
-            await navigator.clipboard.writeText(text);
-            toast('📋 Copied to clipboard', 'success');
-        } catch (_) {
-            // fallback
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-            toast('📋 Copied', 'success');
-        }
-    }
+    // ---------- password storage (hash only) ----------
+    const PW_KEY = 'olevel_cc_password_hash';
 
-    // ---- generate recovery code modal ----
+    window.hasPassword = function () {
+        return !!localStorage.getItem(PW_KEY);
+    };
+
+    window.setPassword = async function () {
+        const pw1 = document.getElementById('pwNew').value;
+        const pw2 = document.getElementById('pwConfirm').value;
+        if (pw1.length < 4) { toast('Password must be at least 4 characters.', 'error'); return; }
+        if (pw1 !== pw2) { toast('Passwords do not match.', 'error'); return; }
+        localStorage.setItem(PW_KEY, await sha256(pw1));
+        closeModal();
+        toast('🔒 Password set', 'success');
+        renderPage('settings');
+    };
+
+    window.changePassword = function () {
+        if (!hasPassword()) { showSetPassword(); return; }
+        openModal(`
+      <div class="modal-title">🔒 Change Password</div>
+      <div class="form-group"><label>Current password</label><input id="pwCur" type="password" /></div>
+      <div class="form-group"><label>New password</label><input id="pwNew2" type="password" /></div>
+      <div class="form-group"><label>Confirm new password</label><input id="pwNew2c" type="password" /></div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="commitPasswordChange()">Save</button>
+      </div>
+    `);
+    };
+
+    window.commitPasswordChange = async function () {
+        const cur = document.getElementById('pwCur').value;
+        const nw = document.getElementById('pwNew2').value;
+        const nwc = document.getElementById('pwNew2c').value;
+        if (await sha256(cur) !== localStorage.getItem(PW_KEY)) { toast('Current password is wrong.', 'error'); return; }
+        if (nw.length < 4) { toast('New password too short.', 'error'); return; }
+        if (nw !== nwc) { toast('New passwords do not match.', 'error'); return; }
+        localStorage.setItem(PW_KEY, await sha256(nw));
+        closeModal();
+        toast('🔒 Password changed', 'success');
+    };
+
+    window.showSetPassword = function () {
+        openModal(`
+      <div class="modal-title">🔒 Set Password</div>
+      <div class="modal-sub">This password protects your recovery codes and locks the app.</div>
+      <div class="form-group"><label>New password</label><input id="pwNew" type="password" /></div>
+      <div class="form-group"><label>Confirm password</label><input id="pwConfirm" type="password" /></div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="setPassword()">Save Password</button>
+      </div>
+    `);
+    };
+
+    window.removePassword = async function () {
+        if (!hasPassword()) { toast('No password set.', 'info'); return; }
+        openModal(`
+      <div class="modal-title">🔓 Remove Password</div>
+      <div class="form-group"><label>Enter current password</label><input id="pwRemove" type="password" /></div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="commitRemovePassword()">Remove</button>
+      </div>
+    `);
+    };
+
+    window.commitRemovePassword = async function () {
+        const cur = document.getElementById('pwRemove').value;
+        if (await sha256(cur) !== localStorage.getItem(PW_KEY)) { toast('Wrong password.', 'error'); return; }
+        localStorage.removeItem(PW_KEY);
+        closeModal();
+        toast('🔓 Password removed', 'info');
+        renderPage('settings');
+    };
+
+    window.verifyPassword = async function (promptTitle = 'Enter password') {
+        return new Promise((resolve) => {
+            openModal(`
+        <div class="modal-title">🔒 ${promptTitle}</div>
+        <div class="form-group"><input id="pwVerify" type="password" autofocus /></div>
+        <div class="form-actions">
+          <button class="btn" id="pwCancel">Cancel</button>
+          <button class="btn btn-primary" id="pwOk">Unlock</button>
+        </div>
+      `);
+            const finish = (ok) => { closeModal(); resolve(ok); };
+            document.getElementById('pwCancel').onclick = () => finish(false);
+            const submit = async () => {
+                const v = document.getElementById('pwVerify').value;
+                if (await sha256(v) === localStorage.getItem(PW_KEY)) finish(true);
+                else { toast('Wrong password.', 'error'); }
+            };
+            document.getElementById('pwOk').onclick = submit;
+            document.getElementById('pwVerify').addEventListener('keydown', e => {
+                if (e.key === 'Enter') submit();
+            });
+            document.getElementById('pwVerify').focus();
+        });
+    };
+
+    // ---------- lock screen ----------
+    window.lockApp = function () {
+        if (!hasPassword()) { toast('Set a password first.', 'error'); return; }
+        sessionStorage.removeItem('olevel_unlocked');
+        location.reload();
+    };
+
+    // ---------- generate recovery code (encrypted with password) ----------
     window.showRecoveryCode = async function () {
-        openModal(`<div class="modal-title">🔑 Recovery Code</div><div class="modal-sub">Generating…</div>`);
+        if (!hasPassword()) { toast('Set a password first in Settings.', 'error'); return; }
+        const ok = await verifyPassword('Confirm password to generate a code');
+        if (!ok) return;
+        openModal(`<div class="modal-title">🔑 Recovery Code</div><div class="modal-sub">Encrypting…</div>`);
         try {
-            const b64 = await encodeRecoveryCode(data);
+            const password = await promptPasswordForEncrypt();
+            if (!password) { closeModal(); return; }
+            const b64 = await encryptWithPassword(data, password);
             const formatted = formatCode(b64);
             openModal(`
         <div class="modal-title">🔑 Recovery Code</div>
-        <div class="modal-sub">Save this code somewhere safe. Use it to restore all your data.</div>
-
+        <div class="modal-sub">This code is encrypted with your password. Store it somewhere safe.</div>
         <div class="form-group">
           <label>Your recovery code</label>
-          <textarea id="recoveryCodeOut" rows="5" readonly style="font-family:monospace;font-size:0.85rem;">${formatted}</textarea>
+          <textarea id="recoveryCodeOut" rows="6" readonly style="font-family:monospace;font-size:0.8rem;">${formatted}</textarea>
         </div>
-
         <div class="text-xs text-muted" style="margin-bottom:0.6rem;">
-          Length: ${formatted.length} chars · ${(new Blob([JSON.stringify(data)]).size / 1024).toFixed(1)} KB of data compressed.
-          Treat it like a password — anyone with it can restore your data.
+          Length: ${formatted.length} chars · encrypted. The password you set is required to restore this code.
         </div>
-
         <div class="form-actions">
           <button class="btn" onclick="closeModal()">Close</button>
           <button class="btn btn-outline" onclick="copyRecoveryCode()">📋 Copy</button>
@@ -9932,45 +10037,67 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
         }
     };
 
+    function promptPasswordForEncrypt() {
+        return new Promise((resolve) => {
+            openModal(`
+        <div class="modal-title">🔐 Confirm Password</div>
+        <div class="modal-sub">The code will be encrypted with this password.</div>
+        <div class="form-group"><input id="pwEncrypt" type="password" autofocus /></div>
+        <div class="form-actions">
+          <button class="btn" id="encCancel">Cancel</button>
+          <button class="btn btn-primary" id="encOk">Encrypt</button>
+        </div>
+      `);
+            document.getElementById('encCancel').onclick = () => { closeModal(); resolve(null); };
+            document.getElementById('encOk').onclick = async () => {
+                const v = document.getElementById('pwEncrypt').value;
+                if (await sha256(v) !== localStorage.getItem(PW_KEY)) { toast('Wrong password.', 'error'); return; }
+                resolve(v);
+            };
+            document.getElementById('pwEncrypt').focus();
+        });
+    }
+
     window.copyRecoveryCode = function () {
         const ta = document.getElementById('recoveryCodeOut');
-        if (ta) copyText(ta.value);
+        if (ta) {
+            ta.select();
+            document.execCommand('copy');
+            toast('📋 Copied', 'success');
+        }
     };
 
-    // ---- restore from recovery code modal ----
+    // ---------- restore ----------
     window.showRestoreFromCode = function () {
         openModal(`
       <div class="modal-title">🔓 Restore from Recovery Code</div>
-      <div class="modal-sub">Paste your code below. This replaces all current data.</div>
-
+      <div class="modal-sub">Paste your encrypted code and enter the password you set when it was created.</div>
       <div class="form-group">
         <label>Recovery code</label>
-        <textarea id="recoveryCodeIn" rows="5" placeholder="OLEV-XXXX-XXXX-XXXX…" style="font-family:monospace;font-size:0.85rem;"></textarea>
+        <textarea id="recoveryCodeIn" rows="5" placeholder="OLEV-XXXX-XXXX-XXXX…" style="font-family:monospace;font-size:0.8rem;"></textarea>
       </div>
-
+      <div class="form-group">
+        <label>Password used when code was created</label>
+        <input id="recoveryPw" type="password" />
+      </div>
       <div class="form-actions">
         <button class="btn" onclick="closeModal()">Cancel</button>
         <button class="btn btn-primary" onclick="restoreFromCode()">Restore Data</button>
       </div>
     `);
-        document.getElementById('recoveryCodeIn').focus();
     };
 
     window.restoreFromCode = async function () {
         const raw = document.getElementById('recoveryCodeIn').value.trim();
-        if (!raw) { toast('Paste a code first.', 'error'); return; }
-        if (!confirm('This will REPLACE all current data with the backup. Continue?')) return;
+        const pw = document.getElementById('recoveryPw').value;
+        if (!raw || !pw) { toast('Code and password required.', 'error'); return; }
+        if (!confirm('This will REPLACE all current data. Continue?')) return;
 
         try {
-            const restored = await decodeRecoveryCode(stripCode(raw));
-            if (!restored || !restored.subjects) {
-                toast('Invalid recovery code.', 'error');
-                return;
-            }
-            // merge with defaults so new fields don't break
+            const restored = await decryptWithPassword(stripCode(raw), pw);
+            if (!restored || !restored.subjects) { toast('Invalid recovery code.', 'error'); return; }
             const def = getDefaultData();
             for (const k in def) if (!(k in restored)) restored[k] = def[k];
-
             data = restored;
             if (saveData()) {
                 closeModal();
@@ -9979,39 +10106,53 @@ Tuesday | 10:15-11:15 | Chemistry | Flashcards"></textarea>
             }
         } catch (e) {
             console.error(e);
-            toast('Could not read that code. Check for missing characters.', 'error');
+            toast('Wrong password or corrupted code.', 'error');
         }
     };
 
-    // ---- patch Settings page to add the two buttons ----
+    // ---------- patch Settings to use the new system ----------
     const _origRenderSettings = window.renderSettings;
     window.renderSettings = function () {
         let html = _origRenderSettings.apply(this, arguments);
 
-        // Insert a new card right before the "Storage Manager" card
-        const anchor = '<div class="card mt-2">\n              <div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>';
-        const card = `
+        // 1) remove the old Export/Import buttons
+        html = html.replace(
+            /<button class="btn btn-sm btn-outline" onclick="exportData\(\)">[^<]*<\/button>\s*<button class="btn btn-sm btn-outline" onclick="document.getElementById\('importInput'\)\.click\(\)">[^<]*<\/button>\s*<input type="file" id="importInput"[^>]*\/>/g,
+            ''
+        );
+
+        // 2) build the new security card
+        const pwBtn = hasPassword()
+            ? `<button class="btn btn-sm btn-outline" onclick="changePassword()">🔒 Change Password</button>
+         <button class="btn btn-sm btn-danger" onclick="removePassword()">Remove Password</button>
+         <button class="btn btn-sm btn-ghost" onclick="lockApp()">🔐 Lock App</button>`
+            : `<button class="btn btn-sm btn-primary" onclick="showSetPassword()">🔒 Set Password</button>`;
+
+        const securityCard = `
       <div class="card mt-2">
-        <div style="font-weight:600;margin-bottom:0.5rem;">🔑 Recovery Code</div>
+        <div style="font-weight:600;margin-bottom:0.5rem;">🔒 Security</div>
         <div class="text-sm text-muted" style="margin-bottom:0.6rem;">
-          Generate a short password-like code to back up everything, or restore from one you saved earlier.
+          ${hasPassword() ? 'Password is set. Recovery codes are encrypted with it.' : 'No password set. Set one to protect your data and enable encrypted recovery codes.'}
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+          ${pwBtn}
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="showRecoveryCode()">🔑 Generate Code</button>
-          <button class="btn btn-outline btn-sm" onclick="showRestoreFromCode()">🔓 Restore from Code</button>
+          <button class="btn btn-sm btn-primary" onclick="showRecoveryCode()">🔑 Generate Recovery Code</button>
+          <button class="btn btn-sm btn-outline" onclick="showRestoreFromCode()">🔓 Restore from Code</button>
         </div>
       </div>
       `;
 
-        if (html.includes(anchor)) {
-            html = html.replace(anchor, card + anchor);
-        } else {
-            // fallback: just append before closing of page
-            html += card;
-        }
+        // insert before Storage Manager card
+        const anchor = '<div class="card mt-2">\n              <div style="font-weight:600;margin-bottom:0.5rem;">💾 Storage Manager</div>';
+        if (html.includes(anchor)) html = html.replace(anchor, securityCard + anchor);
+        else html += securityCard;
+
         return html;
     };
 })();
-            </script>
+        </script>
+
 </body>
 </html>
