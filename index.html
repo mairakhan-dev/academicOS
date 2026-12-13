@@ -1165,5 +1165,174 @@ if(localStorage.getItem('olcc_pw'))lockShow();
   };
 })();
 </script>
+<script>
+/* ================================================================
+   STORY BANK UPGRADE — adds body/tags, editor, add/edit
+================================================================ */
+(function(){
+  'use strict';
+
+  /* ---- 1. Ensure every story has a body field ---- */
+  function upgradeStories(){
+    if(!Array.isArray(D.stories)) D.stories = [];
+    let changed = false;
+    D.stories.forEach(s => {
+      if(typeof s.body !== 'string'){ s.body = ''; changed = true; }
+      if(typeof s.tags !== 'string'){ s.tags = ''; changed = true; }
+      if(!s.id){ s.id = uid(); changed = true; }
+    });
+    if(changed) save();
+  }
+  upgradeStories();
+
+  /* ---- 2. Replace renderStories with a full editor ---- */
+  let selectedStoryId = null;
+
+  window.renderStories = function(pg){
+    upgradeStories();
+    if(selectedStoryId && !D.stories.find(s => s.id === selectedStoryId)){
+      selectedStoryId = null;
+    }
+    const story = D.stories.find(s => s.id === selectedStoryId);
+
+    pg.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2>Story Bank</h2>
+        <p>Personal anecdotes for essays, interviews and applications.</p>
+      </div>
+      <button class="btn btn-primary" id="sbAdd">+ New Story</button>
+    </div>
+    <div class="notes-layout">
+      <div class="card" style="align-self:start;overflow:hidden;max-height:70vh;overflow-y:auto;">
+        ${D.stories.length === 0
+          ? '<div class="empty" style="padding:24px;">No stories yet. Click "+ New Story" to add your first one.</div>'
+          : D.stories.map(s => `
+            <div class="note-list-item${s.id === selectedStoryId ? ' sel' : ''}" data-sel="${s.id}">
+              <b style="font-size:.88rem">${esc(s.title || 'Untitled story')}</b>
+              <div style="font-size:.74rem;color:var(--color-text-2);margin-top:3px;">
+                ${s.body ? s.body.slice(0, 60) + (s.body.length > 60 ? '…' : '') : 'No content yet'}
+              </div>
+            </div>`).join('')}
+      </div>
+
+      <div class="card editor">
+        ${story ? `
+          <div class="form-grid">
+            <label class="field" style="flex:1;min-width:200px;">Title
+              <input id="sbTitle" value="${esc(story.title || '')}">
+            </label>
+            <label class="field" style="min-width:160px;">Tags
+              <input id="sbTags" value="${esc(story.tags || '')}" placeholder="e.g. leadership, challenge">
+            </label>
+          </div>
+          <label class="field">Story
+            <textarea id="sbBody" rows="14" style="resize:vertical;font-size:.94rem;line-height:1.6;">${esc(story.body || '')}</textarea>
+          </label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="sbSave">💾 Save Story</button>
+            <span style="flex:1"></span>
+            <button class="btn btn-danger" id="sbDel">🗑️ Delete</button>
+          </div>
+          <div id="sbMsg" style="font-size:.84rem;font-weight:600;min-height:1.2em;color:var(--color-success);"></div>
+        ` : `
+          <div class="empty">
+            <div style="font-size:2.4rem;margin-bottom:.5rem;">📖</div>
+            <b>Select a story on the left</b><br>
+            <small>Or click "+ New Story" to write your first one.</small>
+          </div>
+        `}
+      </div>
+    </div>`;
+
+    document.getElementById('sbAdd').onclick = function(){
+      const s = { id: uid(), title: 'Untitled story', body: '', tags: '', date: today() };
+      D.stories.push(s);
+      save();
+      selectedStoryId = s.id;
+      render();
+    };
+
+    pg.querySelectorAll('[data-sel]').forEach(el => {
+      el.onclick = () => { selectedStoryId = el.dataset.sel; render(); };
+    });
+
+    if(!story) return;
+
+    document.getElementById('sbSave').onclick = function(){
+      story.title = document.getElementById('sbTitle').value.trim() || 'Untitled story';
+      story.tags = document.getElementById('sbTags').value.trim();
+      story.body = document.getElementById('sbBody').value;
+      save();
+      const msg = document.getElementById('sbMsg');
+      if(msg){ msg.textContent = '✓ Saved'; setTimeout(() => { msg.textContent = ''; }, 2000); }
+      // Refresh the left list preview
+      const preview = pg.querySelector('[data-sel="' + story.id + '"] div');
+      if(preview) preview.textContent = story.body ? (story.body.slice(0,60) + (story.body.length > 60 ? '…' : '')) : 'No content yet';
+    };
+
+    document.getElementById('sbDel').onclick = function(){
+      if(!confirm('Delete this story?')) return;
+      D.stories = D.stories.filter(s => s.id !== story.id);
+      save();
+      selectedStoryId = null;
+      render();
+    };
+  };
+
+  /* ---- 3. Force render() to use the new renderStories ---- */
+  // (The router caches RENDERERS at load time, so patch it here.)
+  if(typeof RENDERERS !== 'undefined' && RENDERERS){
+    RENDERERS.stories = window.renderStories;
+  }
+
+  /* ---- 4. If the current page is stories, re-render it ---- */
+  if(typeof current !== 'undefined' && current === 'stories' && typeof render === 'function'){
+    try{ render(); }catch(_){}
+  }
+
+  /* ---- 5. Optional: try to recover lost bodies from old localStorage ---- */
+  try{
+    const candidates = ['olevel_cc_v7','olevel_cc_v8','olcc_data_old'];
+    for(const key of candidates){
+      const raw = localStorage.getItem(key);
+      if(!raw) continue;
+      const old = JSON.parse(raw);
+      if(!old || !Array.isArray(old.stories)) continue;
+
+      let merged = 0;
+      old.stories.forEach(oldStory => {
+        // Match by title (case-insensitive)
+        const match = D.stories.find(s =>
+          s.title && oldStory.title &&
+          s.title.trim().toLowerCase() === oldStory.title.trim().toLowerCase()
+        );
+        if(match && oldStory.body && !match.body){
+          match.body = oldStory.body;
+          if(oldStory.tags) match.tags = oldStory.tags;
+          merged++;
+        }
+        // If no match at all, import it as a new story
+        if(!match && oldStory.title){
+          D.stories.push({
+            id: uid(),
+            title: oldStory.title,
+            body: oldStory.body || '',
+            tags: oldStory.tags || '',
+            date: oldStory.date || today()
+          });
+          merged++;
+        }
+      });
+      if(merged > 0){
+        save();
+        console.log('✓ Recovered ' + merged + ' stories from "' + key + '"');
+        if(typeof toast === 'function') toast('Recovered ' + merged + ' stories from old backup', 'success');
+      }
+    }
+  }catch(e){ console.warn('Story recovery failed:', e); }
+
+})();
+</script>
 </body>
 </html>
