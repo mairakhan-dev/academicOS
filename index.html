@@ -1334,5 +1334,191 @@ html[data-theme="dark"] .vl-switch{color:#D8B4FE}
   });
 })();
 </script>
+
+<div id="loginBox" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:999999;background:rgba(10,5,20,0.9);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;">
+
+  <div style="background:#ffffff;border-radius:18px;padding:40px 32px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+
+    <div style="width:60px;height:60px;margin:0 auto 20px;border-radius:14px;background:linear-gradient(135deg,#6B21A8,#F59E0B);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;">🔐</div>
+
+    <h2 style="margin:0 0 8px;font-size:22px;color:#211A30;">Enter Password</h2>
+    <p style="margin:0 0 24px;font-size:14px;color:#6B647F;">Unlock to access your data</p>
+
+    <input type="password" id="lpw" placeholder="Password" style="width:100%;box-sizing:border-box;padding:14px 16px;border:2px solid #E4DEF0;border-radius:10px;font-size:16px;outline:none;margin-bottom:12px;text-align:center;">
+
+    <div id="lmsg" style="color:#B91C1C;font-size:13px;font-weight:600;min-height:18px;margin-bottom:12px;"></div>
+
+    <button id="lbtn" style="width:100%;padding:14px;background:#6B21A8;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;">Unlock</button>
+
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E4DEF0;">
+      <button id="lset" style="background:none;border:none;color:#6B21A8;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;">Set a new password</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(async function(){
+  const box = document.getElementById('loginBox');
+  const pw = document.getElementById('lpw');
+  const pw2 = document.getElementById('lpw2');
+  const msg = document.getElementById('lmsg');
+  const btn = document.getElementById('lbtn');
+  const setBtn = document.getElementById('lset');
+  const VAULT = 'olcc_vault';
+
+  async function sha(t){
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  function b64(buf){
+    let s=''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b));
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function ub64(str){
+    str = str.replace(/-/g,'+').replace(/_/g,'/');
+    while(str.length % 4) str += '=';
+    const bin = atob(str); const out = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function deriveKey(password, salt){
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), {name:'PBKDF2'}, false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  }
+  async function encrypt(data, password){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt);
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(data)));
+    const out = new Uint8Array(16+12+ct.byteLength);
+    out.set(salt,0); out.set(iv,16); out.set(new Uint8Array(ct),28);
+    return b64(out);
+  }
+  async function decrypt(blob, password){
+    const bytes = ub64(blob);
+    const key = await deriveKey(password, bytes.slice(0,16));
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes.slice(16,28)}, key, bytes.slice(28));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function hide(){ box.style.display = 'none'; }
+  function show(txt){ box.style.display = 'flex'; msg.textContent = txt || ''; pw.value = ''; setTimeout(()=>pw.focus(),50); }
+
+  // Check if vault exists on load
+  const hasVault = !!localStorage.getItem(VAULT);
+  const unlocked = sessionStorage.getItem('olcc_ok') === '1';
+
+  if(!hasVault){
+    // No password set — hide login, let app run
+    hide();
+  } else if(!unlocked){
+    // Password exists, not unlocked — show login
+    show();
+  } else {
+    hide();
+  }
+
+  btn.onclick = async function(){
+    msg.textContent = '';
+    const password = pw.value;
+    if(!password){ msg.textContent = 'Enter a password.'; return; }
+
+    const blob = localStorage.getItem(VAULT);
+
+    if(!blob){
+      // Setting new password
+      if(password.length < 6){ msg.textContent = 'Password must be at least 6 characters.'; return; }
+      btn.disabled = true; btn.textContent = 'Encrypting…';
+      try {
+        const data = window.D || JSON.parse(localStorage.getItem('olcc_data')||'{}');
+        const encrypted = await encrypt(data, password);
+        localStorage.setItem(VAULT, encrypted);
+        sessionStorage.setItem('olcc_ok', '1');
+        sessionStorage.setItem('olcc_pw', password);
+        hide();
+      } catch(e){ msg.textContent = 'Error: ' + e.message; }
+      btn.disabled = false; btn.textContent = 'Unlock';
+      return;
+    }
+
+    // Unlocking existing vault
+    btn.disabled = true; btn.textContent = 'Unlocking…';
+    try {
+      const data = await decrypt(blob, password);
+      if(window.D) window.D = data;
+      localStorage.setItem('olcc_data', JSON.stringify(data));
+      sessionStorage.setItem('olcc_ok', '1');
+      sessionStorage.setItem('olcc_pw', password);
+      hide();
+      if(window.render) try{window.render()}catch(_){}
+    } catch(e){
+      msg.textContent = '❌ Wrong password.';
+      pw.value = ''; pw.focus();
+    }
+    btn.disabled = false; btn.textContent = 'Unlock';
+  };
+
+  pw.addEventListener('keydown', e => { if(e.key === 'Enter') btn.click(); });
+
+  setBtn.onclick = async function(){
+    const blob = localStorage.getItem(VAULT);
+    if(blob){
+      const cur = prompt('Enter CURRENT password to change it:');
+      if(!cur) return;
+      try { await decrypt(blob, cur); }
+      catch(_){ alert('Wrong current password.'); return; }
+      localStorage.removeItem(VAULT);
+      sessionStorage.removeItem('olcc_ok');
+    }
+    const np = prompt('Enter NEW password (min 6 chars):');
+    if(!np || np.length < 6){ alert('Password must be at least 6 characters.'); return; }
+    const np2 = prompt('Confirm new password:');
+    if(np !== np2){ alert('Passwords do not match.'); return; }
+    try {
+      const data = window.D || JSON.parse(localStorage.getItem('olcc_data')||'{}');
+      const encrypted = await encrypt(data, np);
+      localStorage.setItem(VAULT, encrypted);
+      sessionStorage.setItem('olcc_ok', '1');
+      sessionStorage.setItem('olcc_pw', np);
+      hide();
+      alert('✓ Password set and data encrypted. You will need it on next launch.');
+    } catch(e){ alert('Error: ' + e.message); }
+  };
+
+  // Auto-save data to vault on any save() call
+  let saveCheck = setInterval(() => {
+    if(window.save && !window.__vaultHooked){
+      window.__vaultHooked = true;
+      const orig = window.save;
+      window.save = function(){
+        orig.apply(this, arguments);
+        const blob = localStorage.getItem(VAULT);
+        const password = sessionStorage.getItem('olcc_pw');
+        if(blob && password){
+          const data = window.D || {};
+          encrypt(data, password).then(encrypted => {
+            localStorage.setItem(VAULT, encrypted);
+          }).catch(()=>{});
+        }
+      };
+      clearInterval(saveCheck);
+    }
+  }, 500);
+
+  // Expose globally so Settings can trigger
+  window.__login = { show, hide, setPassword: setBtn.onclick };
+
+  // Hook existing Settings buttons
+  document.addEventListener('click', function(e){
+    if(e.target.closest('#pwSet')){ e.preventDefault(); e.stopPropagation(); setBtn.onclick(); }
+    if(e.target.closest('#lockNow')){ e.preventDefault(); e.stopPropagation(); sessionStorage.removeItem('olcc_ok'); show(); }
+  }, true);
+
+  console.log('✓ Login system loaded. Vault exists:', hasVault);
+})();
+</script>
+
 </body>
 </html>
