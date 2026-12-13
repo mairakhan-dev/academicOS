@@ -1337,38 +1337,57 @@ if(localStorage.getItem('olcc_pw'))lockShow();
 
 <script>
 /* ================================================================
-   TIMETABLE — Clear All button add-on
+   TIMETABLE — Clear All button (robust version)
 ================================================================ */
 (function(){
   'use strict';
 
-  // Patch renderTimetable to inject a "Clear All" button in the header
-  const origRenderTimetable = window.renderTimetable;
-  window.renderTimetable = function(pg){
-    origRenderTimetable.call(this, pg);
+  function addClearButton(){
+    // Only act on the timetable page
+    const ttPage = document.getElementById('pg-timetable');
+    if(!ttPage) return;
 
-    // Find the button group in the page header
-    const header = pg.querySelector('.page-head > div:last-child');
-    if(header && !header.querySelector('#clearAllTT')){
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-danger';
-      btn.id = 'clearAllTT';
-      btn.textContent = '🗑️ Clear All';
-      btn.style.marginLeft = '4px';
-      btn.onclick = function(){
-        const count = D.timetable.length;
-        if(count === 0){ toast('Timetable is already empty', 'info'); return; }
-        if(!confirm('Delete ALL ' + count + ' timetable class' + (count === 1 ? '' : 'es') + '?\n\nThis cannot be undone.')) return;
-        D.timetable = [];
-        save();
-        toast('🗑️ Timetable cleared (' + count + ' class' + (count === 1 ? '' : 'es') + ' removed)', 'success');
-        render();
-      };
-      header.appendChild(btn);
-    }
+    // Don't duplicate
+    if(ttPage.querySelector('#clearAllTT')) return;
+
+    // Find the header button group: the last div inside .page-head that contains buttons
+    const pageHead = ttPage.querySelector('.page-head');
+    if(!pageHead) return;
+
+    const headerRight = pageHead.lastElementChild;
+    if(!headerRight) return;
+
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-danger';
+    btn.id = 'clearAllTT';
+    btn.textContent = '🗑️ Clear All';
+    btn.onclick = function(){
+      const count = D.timetable.length;
+      if(count === 0){ toast('Timetable is already empty','info'); return; }
+      if(!confirm('Delete ALL ' + count + ' timetable class' + (count===1?'':'es') + '?\n\nThis cannot be undone.')) return;
+      D.timetable = [];
+      save();
+      toast('🗑️ Timetable cleared (' + count + ' removed)','success');
+      render();
+    };
+
+    // Insert next to the last button, not after the whole group
+    headerRight.appendChild(btn);
+  }
+
+  // Wrap the existing render() so the button is added after each render
+  const origRender = window.render;
+  window.render = function(){
+    origRender.apply(this, arguments);
+    // Small delay so the page HTML exists
+    setTimeout(addClearButton, 0);
   };
+
+  // Also try once on load in case timetable page is already showing
+  setTimeout(addClearButton, 500);
+
+  console.log('✓ Clear All button loaded');
 })();
 </script>
-
 </body>
 </html>
