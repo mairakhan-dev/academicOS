@@ -1337,57 +1337,129 @@ if(localStorage.getItem('olcc_pw'))lockShow();
 
 <script>
 /* ================================================================
-   TIMETABLE — Clear All button (robust version)
+   TIMETABLE — multi-select delete (Photos app style)
 ================================================================ */
 (function(){
   'use strict';
 
-  function addClearButton(){
-    // Only act on the timetable page
-    const ttPage = document.getElementById('pg-timetable');
-    if(!ttPage) return;
+  let selecting = false;
+  let selectedIds = new Set();
 
-    // Don't duplicate
-    if(ttPage.querySelector('#clearAllTT')) return;
+  window.renderTimetable = function(pg){
+    const times = [...new Set(D.timetable.map(c => c.start))].sort((a,b) => toMin(a) - toMin(b));
 
-    // Find the header button group: the last div inside .page-head that contains buttons
-    const pageHead = ttPage.querySelector('.page-head');
-    if(!pageHead) return;
+    pg.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h2>Timetable</h2>
+        <p>Weekly class schedule, Monday to Saturday</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        ${selecting ? `
+          <button class="btn btn-ghost" id="ttSelectCancel">Cancel</button>
+          <button class="btn btn-ghost" id="ttSelectAll">Select All</button>
+          <button class="btn btn-danger" id="ttDeleteSelected" ${selectedIds.size === 0 ? 'disabled' : ''}>
+            🗑️ Delete (${selectedIds.size})
+          </button>
+        ` : `
+          <button class="btn btn-ghost" id="bulkBtn">Bulk Import</button>
+          <button class="btn btn-ghost" id="ttSelectBtn">☑️ Select</button>
+          <button class="btn btn-primary" id="addClass">+ Add Class</button>
+        `}
+      </div>
+    </div>
 
-    const headerRight = pageHead.lastElementChild;
-    if(!headerRight) return;
+    <div class="card tt-wrap">
+      <div class="tt-grid" style="grid-template-columns:70px repeat(6,1fr)">
+        <div></div>
+        ${DAYS.map(d => `<div class="tt-head">${d}</div>`).join('')}
+        ${times.length ? times.map(t => `
+          <div class="tt-cell tt-time">${t}</div>
+          ${DAYS.map((_, di) => {
+            const cls = D.timetable.filter(c => c.day === di && c.start === t);
+            return `<div class="tt-cell" style="padding:3px">
+              ${cls.map(c => {
+                const isSel = selectedIds.has(c.id);
+                return `
+                  <div style="position:relative;margin-bottom:4px;">
+                    <button
+                      class="class-chip"
+                      style="background:${subjColorByName(c.subject)};${selecting ? 'opacity:' + (isSel ? '1' : '0.75') + ';' : ''}"
+                      ${selecting ? `data-select="${c.id}"` : `data-edit="${c.id}"`}>
+                      <b>${esc(c.subject)}</b>
+                      <small>${c.start}–${c.end}<br>${esc(c.method)}</small>
+                    </button>
+                    ${selecting ? `
+                      <div style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.85)'};border:2px solid ${isSel ? 'var(--color-primary)' : 'rgba(0,0,0,0.25)'};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;">
+                        ${isSel ? '✓' : ''}
+                      </div>
+                    ` : ''}
+                  </div>`;
+              }).join('')}
+            </div>`;
+          }).join('')}
+        `).join('')
+        : `<div class="empty" style="grid-column:1/-1">No classes yet. Add your first class or import your timetable.</div>`}
+      </div>
+    </div>`;
 
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-danger';
-    btn.id = 'clearAllTT';
-    btn.textContent = '🗑️ Clear All';
-    btn.onclick = function(){
-      const count = D.timetable.length;
-      if(count === 0){ toast('Timetable is already empty','info'); return; }
-      if(!confirm('Delete ALL ' + count + ' timetable class' + (count===1?'':'es') + '?\n\nThis cannot be undone.')) return;
-      D.timetable = [];
-      save();
-      toast('🗑️ Timetable cleared (' + count + ' removed)','success');
-      render();
-    };
+    // Wire header buttons based on mode
+    if(selecting){
+      document.getElementById('ttSelectCancel').onclick = () => {
+        selecting = false;
+        selectedIds.clear();
+        render();
+      };
+      document.getElementById('ttSelectAll').onclick = () => {
+        D.timetable.forEach(c => selectedIds.add(c.id));
+        render();
+      };
+      document.getElementById('ttDeleteSelected').onclick = () => {
+        if(selectedIds.size === 0) return;
+        if(!confirm('Delete ' + selectedIds.size + ' selected class' + (selectedIds.size === 1 ? '' : 'es') + '?\n\nThis cannot be undone.')) return;
+        D.timetable = D.timetable.filter(c => !selectedIds.has(c.id));
+        save();
+        toast('🗑️ ' + selectedIds.size + ' class' + (selectedIds.size === 1 ? '' : 'es') + ' deleted', 'success');
+        selectedIds.clear();
+        selecting = false;
+        render();
+      };
+    } else {
+      document.getElementById('addClass').onclick = () => classForm();
+      document.getElementById('bulkBtn').onclick = () => bulkImport();
+      document.getElementById('ttSelectBtn').onclick = () => {
+        selecting = true;
+        selectedIds.clear();
+        render();
+      };
+    }
 
-    // Insert next to the last button, not after the whole group
-    headerRight.appendChild(btn);
-  }
+    // Wire class chip clicks
+    pg.querySelectorAll('[data-edit]').forEach(b => {
+      b.onclick = () => {
+        const c = D.timetable.find(x => x.id === b.dataset.edit);
+        classForm(c);
+      };
+    });
 
-  // Wrap the existing render() so the button is added after each render
-  const origRender = window.render;
-  window.render = function(){
-    origRender.apply(this, arguments);
-    // Small delay so the page HTML exists
-    setTimeout(addClearButton, 0);
+    pg.querySelectorAll('[data-select]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.select;
+        if(selectedIds.has(id)) selectedIds.delete(id);
+        else selectedIds.add(id);
+        render();
+      };
+    });
   };
 
-  // Also try once on load in case timetable page is already showing
-  setTimeout(addClearButton, 500);
+  // Force re-render if currently on timetable page
+  if(typeof current !== 'undefined' && current === 'timetable'){
+    setTimeout(() => { try{ render(); }catch(_){} }, 100);
+  }
 
-  console.log('✓ Clear All button loaded');
+  console.log('✓ Timetable multi-select delete loaded');
 })();
 </script>
+
 </body>
 </html>
