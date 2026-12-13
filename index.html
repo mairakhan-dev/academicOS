@@ -1334,5 +1334,41 @@ if(localStorage.getItem('olcc_pw'))lockShow();
 
 })();
 </script>
+
+<script>
+/* ================================================================
+   TIMETABLE — Clear All button add-on
+================================================================ */
+(function(){
+  'use strict';
+
+  // Patch renderTimetable to inject a "Clear All" button in the header
+  const origRenderTimetable = window.renderTimetable;
+  window.renderTimetable = function(pg){
+    origRenderTimetable.call(this, pg);
+
+    // Find the button group in the page header
+    const header = pg.querySelector('.page-head > div:last-child');
+    if(header && !header.querySelector('#clearAllTT')){
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-danger';
+      btn.id = 'clearAllTT';
+      btn.textContent = '🗑️ Clear All';
+      btn.style.marginLeft = '4px';
+      btn.onclick = function(){
+        const count = D.timetable.length;
+        if(count === 0){ toast('Timetable is already empty', 'info'); return; }
+        if(!confirm('Delete ALL ' + count + ' timetable class' + (count === 1 ? '' : 'es') + '?\n\nThis cannot be undone.')) return;
+        D.timetable = [];
+        save();
+        toast('🗑️ Timetable cleared (' + count + ' class' + (count === 1 ? '' : 'es') + ' removed)', 'success');
+        render();
+      };
+      header.appendChild(btn);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
