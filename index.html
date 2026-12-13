@@ -2401,5 +2401,209 @@ applyDarkMode();
 renderNav();
 renderPage('dashboard');
 </script>
+<!-- Pako for gzip compression (small, CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+
+<script>
+/* ================================================================
+   RECOVERY CODE — self-contained add-on
+================================================================ */
+(function(){
+  'use strict';
+
+  /* ---- encode data → code ---- */
+  function encodeRecoveryCode(data){
+    const json = JSON.stringify(data);
+    const bytes = new TextEncoder().encode(json);
+    const compressed = pako.gzip(bytes);
+    let bin = '';
+    compressed.forEach(b => bin += String.fromCharCode(b));
+    const b64 = btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    // Group into 4-char chunks for readability
+    return 'OLEV-' + (b64.match(/.{1,4}/g) || [b64]).join('-');
+  }
+
+  /* ---- code → data ---- */
+  function decodeRecoveryCode(code){
+    code = code.replace(/^OLEV-/i,'').replace(/[-\s]/g,'');
+    code = code.replace(/-/g,'+').replace(/_/g,'/');
+    while(code.length % 4) code += '=';
+    const bin = atob(code);
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    const decompressed = pako.ungzip(bytes);
+    const json = new TextDecoder().decode(decompressed);
+    return JSON.parse(json);
+  }
+
+  /* ---- copy helper ---- */
+  function copyToClipboard(text){
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(text).then(
+        ()=>toast('📋 Copied to clipboard','success'),
+        ()=>fallbackCopy(text)
+      );
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); toast('📋 Copied','success'); }
+    catch(e){ toast('Copy failed — select manually','error'); }
+    ta.remove();
+  }
+
+  /* ---- Generate Code modal ---- */
+  window.showGenerateRecoveryCode = function(){
+    openModal(`<div class="modal-title">🔑 Generating Recovery Code…</div><div class="modal-sub">Compressing your data…</div>`);
+    setTimeout(()=>{
+      let code;
+      try{
+        code = encodeRecoveryCode(data);
+      }catch(e){
+        toast('❌ Could not encode: '+e.message,'error');
+        closeModal();
+        return;
+      }
+      openModal(`
+        <div class="modal-title">🔑 Recovery Code</div>
+        <div class="modal-sub">Copy this code and save it somewhere safe (notes app, email, Google Drive). You can restore ALL your data on any device by pasting it back.</div>
+
+        <div class="form-group">
+          <label>Your Recovery Code</label>
+          <textarea id="rcOut" rows="8" readonly style="font-family:monospace;font-size:0.75rem;line-height:1.4;">${code}</textarea>
+        </div>
+
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
+          ${code.length} characters · Contains your entire app (subjects, notes, tasks, timetable, habits, everything).
+          <br>⚠️ <b>Anyone with this code can restore your data.</b> Keep it private.
+        </div>
+
+        <div class="form-actions" style="flex-wrap:wrap;">
+          <button class="btn" onclick="closeModal()">Close</button>
+          <button class="btn btn-outline" onclick="(function(){const el=document.getElementById('rcOut');el.select();document.execCommand('copy');toast('📋 Copied','success')})()">📋 Copy</button>
+          <button class="btn btn-primary" onclick="downloadRecoveryCode()">💾 Download as .txt</button>
+        </div>
+      `);
+    }, 100);
+  };
+
+  /* ---- download as text file ---- */
+  window.downloadRecoveryCode = function(){
+    const code = document.getElementById('rcOut').value;
+    const blob = new Blob([code],{type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'olevel-recovery-code-'+new Date().toISOString().slice(0,10)+'.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('💾 Downloaded','success');
+  };
+
+  /* ---- Restore modal ---- */
+  window.showRestoreRecoveryCode = function(){
+    openModal(`
+      <div class="modal-title">🔓 Restore from Recovery Code</div>
+      <div class="modal-sub">Paste your recovery code below. This will REPLACE all current data with the backup.</div>
+
+      <div class="form-group">
+        <label>Recovery Code</label>
+        <textarea id="rcIn" rows="8" placeholder="OLEV-xxxx-xxxx-xxxx..." style="font-family:monospace;font-size:0.75rem;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Or upload a .txt file</label>
+        <input type="file" id="rcFile" accept=".txt,text/plain" onchange="loadRecoveryFile(event)" />
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="restoreFromRecoveryCode()">Restore Data</button>
+      </div>
+    `);
+    document.getElementById('rcIn').focus();
+  };
+
+  window.loadRecoveryFile = function(event){
+    const file = event.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('rcIn').value = e.target.result.trim();
+      toast('✅ File loaded','success');
+    };
+    reader.readAsText(file);
+  };
+
+  window.restoreFromRecoveryCode = function(){
+    const raw = document.getElementById('rcIn').value.trim();
+    if(!raw){ toast('Paste a code first.','error'); return; }
+    if(!confirm('This will REPLACE all current data with the backup. Continue?')) return;
+
+    try{
+      const restored = decodeRecoveryCode(raw);
+      if(!restored || !restored.subjects){
+        toast('Invalid recovery code.','error');
+        return;
+      }
+
+      // Merge with defaults so missing fields are populated
+      const def = getDefaultData();
+      for(const k in def){
+        if(!(k in restored)) restored[k] = def[k];
+      }
+
+      data = restored;
+      if(saveData()){
+        closeModal();
+        toast('✅ Data restored successfully!','success');
+        navigate('dashboard');
+      } else {
+        toast('Could not save restored data — storage full?','error');
+      }
+    }catch(e){
+      console.error(e);
+      toast('Could not decode code. Check that you pasted it correctly.','error');
+    }
+  };
+
+  /* ================================================================
+     PATCH renderSettings to add Recovery card
+  ================================================================ */
+  const origRenderSettings = window.renderSettings;
+  window.renderSettings = function(){
+    let html = origRenderSettings.apply(this, arguments);
+
+    const recoveryCard = `
+      <div class="card mt-2">
+        <div style="font-weight:600;margin-bottom:0.5rem;">🔑 Recovery Code</div>
+        <div class="text-sm text-muted" style="margin-bottom:0.8rem;">
+          Backup all your data as a portable code. Restore everything on any device — even if storage is cleared.
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="showGenerateRecoveryCode()">🔑 Generate Code</button>
+          <button class="btn btn-outline btn-sm" onclick="showRestoreRecoveryCode()">🔓 Restore from Code</button>
+        </div>
+      </div>
+    `;
+
+    // Insert before the Stats card (which starts with "📊 Stats")
+    const statsAnchor = html.indexOf('<div class="card mt-2">\n    <div style="font-weight:600;margin-bottom:0.5rem;">📊 Stats</div>');
+    if(statsAnchor > -1){
+      html = html.slice(0, statsAnchor) + recoveryCard + html.slice(statsAnchor);
+    } else {
+      // Fallback — append at end
+      html += recoveryCard;
+    }
+
+    return html;
+  };
+
+  console.log('✓ Recovery code system loaded');
+})();
+</script>
 </body>
 </html>
