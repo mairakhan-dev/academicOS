@@ -1336,12 +1336,10 @@ if(localStorage.getItem('olcc_pw'))lockShow();
 </script>
 
 
-
-
 <script>
 /* ================================================================
-   TIMETABLE — checkboxes + multi-select delete + inline graphs
-   (all in one page)
+   TIMETABLE ADD-ON — checkboxes + graphs + bulk select
+   Hooks AFTER render, so it always shows.
 ================================================================ */
 (function(){
   'use strict';
@@ -1356,13 +1354,11 @@ if(localStorage.getItem('olcc_pw'))lockShow();
   const isoOf = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const daysAgo = n => { const d = new Date(); d.setDate(d.getDate()-n); return d; };
 
-  /* ---- stats ---- */
   function getDayStats(dateStr){
     const d = new Date(dateStr + 'T12:00');
     const wd = d.getDay();
     if(wd === 0) return { total: 0, done: 0 };
-    const appDay = wd - 1;
-    const classes = D.timetable.filter(c => c.day === appDay);
+    const classes = D.timetable.filter(c => c.day === (wd - 1));
     return { total: classes.length, done: classes.filter(c => c.checked && c.checked[dateStr]).length };
   }
 
@@ -1391,14 +1387,13 @@ if(localStorage.getItem('olcc_pw'))lockShow();
     return map;
   }
 
-  /* ---- SVG helpers ---- */
   function barChart(data){
-    const width = 640, height = 180;
-    const padL = 32, padR = 12, padT = 12, padB = 28;
+    const width = 640, height = 160;
+    const padL = 30, padR = 12, padT = 10, padB = 26;
     const cw = width - padL - padR, ch = height - padT - padB;
     const barW = cw / data.length * 0.7, gap = cw / data.length;
     let grid = '', bars = '', labels = '';
-    [0,25,50,75,100].forEach(v => {
+    [0,50,100].forEach(v => {
       const y = padT + ch - (v/100)*ch;
       grid += `<line x1="${padL}" y1="${y}" x2="${width-padR}" y2="${y}" stroke="var(--color-border)" stroke-dasharray="3 3" opacity="0.5"/>`;
       grid += `<text x="${padL-5}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--color-text-2)">${v}%</text>`;
@@ -1410,229 +1405,222 @@ if(localStorage.getItem('olcc_pw'))lockShow();
       const y = padT + ch - bh;
       const color = pct>=80 ? 'var(--color-success)' : pct>=50 ? 'var(--color-accent)' : pct>0 ? 'var(--color-danger)' : 'var(--color-surface-2)';
       bars += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${color}" opacity="0.85"><title>${it.label} ${it.date}: ${it.done}/${it.total} (${pct}%)</title></rect>`;
-      if(pct > 0) bars += `<text x="${x+barW/2}" y="${y-3}" text-anchor="middle" font-size="8" font-weight="700" fill="var(--color-text)">${pct}%</text>`;
       labels += `<text x="${x+barW/2}" y="${height-padB+12}" text-anchor="middle" font-size="9" fill="var(--color-text-2)">${it.label}</text>`;
     });
     return `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;font-family:Inter,sans-serif;">${grid}${bars}${labels}</svg>`;
   }
 
   function donutChart(done, total){
-    const size = 130, stroke = 14, r = (size-stroke)/2, c = 2*Math.PI*r;
+    const size = 120, stroke = 12, r = (size-stroke)/2, c = 2*Math.PI*r;
     const pct = total ? Math.round(done/total*100) : 0;
     const off = c - (pct/100)*c;
     const color = pct>=80 ? 'var(--color-success)' : pct>=50 ? 'var(--color-accent)' : pct>0 ? 'var(--color-danger)' : 'var(--color-surface-2)';
     return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;height:${size}px;">
       <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--color-surface-2)" stroke-width="${stroke}" fill="none"/>
       <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${color}" stroke-width="${stroke}" fill="none" stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})"/>
-      <text x="${size/2}" y="${size/2+2}" text-anchor="middle" font-size="24" font-weight="800" fill="var(--color-text)" font-family="Inter,sans-serif">${pct}%</text>
-      <text x="${size/2}" y="${size/2+20}" text-anchor="middle" font-size="10" fill="var(--color-text-2)" font-family="Inter,sans-serif">${done}/${total} today</text>
+      <text x="${size/2}" y="${size/2+2}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--color-text)" font-family="Inter,sans-serif">${pct}%</text>
+      <text x="${size/2}" y="${size/2+18}" text-anchor="middle" font-size="9" fill="var(--color-text-2)" font-family="Inter,sans-serif">${done}/${total} today</text>
     </svg>`;
   }
 
   function subjectRows(map){
     const entries = Object.entries(map).filter(([,v]) => v.total > 0);
-    if(!entries.length) return '<div class="empty" style="padding:12px;font-size:.85rem;">Mark some classes done to see per-subject stats.</div>';
+    if(!entries.length) return '<div class="empty" style="padding:10px;font-size:.83rem;">Mark classes done to see per-subject stats.</div>';
     entries.sort((a,b) => (b[1].done/b[1].total) - (a[1].done/a[1].total));
     return entries.map(([name,v]) => {
       const pct = Math.round(v.done/v.total*100);
       const color = pct>=80?'var(--color-success)':pct>=50?'var(--color-accent)':'var(--color-danger)';
-      return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px;"><b>${esc(name)}</b><span style="color:var(--color-text-2);">${v.done}/${v.total} · <span style="color:${color};font-weight:700;">${pct}%</span></span></div><div style="height:6px;background:var(--color-surface-2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${color};border-radius:99px;"></div></div></div>`;
+      return `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:3px;"><b>${esc(name)}</b><span style="color:var(--color-text-2);">${v.done}/${v.total} · <span style="color:${color};font-weight:700;">${pct}%</span></span></div><div style="height:5px;background:var(--color-surface-2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${color};border-radius:99px;"></div></div></div>`;
     }).join('');
   }
 
-  /* ---- main render ---- */
-  window.renderTimetable = function(pg){
-    const times = [...new Set(D.timetable.map(c => c.start))].sort((a,b) => toMin(a) - toMin(b));
+  /* ============================================================
+     This is the KEY: we enhance the page AFTER render runs
+  ============================================================ */
+  function enhanceTimetable(){
+    const pg = document.getElementById('pg-timetable');
+    if(!pg) return;
+
     const todayStr = isoToday();
 
-    // stats for the graphs
-    const days14 = getRecentDays(14);
-    const todayStats = getDayStats(todayStr);
-    let weekDone = 0, weekTotal = 0;
-    days14.slice(-7).forEach(d => { weekDone += d.done; weekTotal += d.total; });
-    const weekPct = weekTotal ? Math.round(weekDone/weekTotal*100) : 0;
-    let allDone = 0, allTotal = 0;
-    D.timetable.forEach(c => { if(c.checked) Object.keys(c.checked).forEach(k => { allTotal++; if(c.checked[k]) allDone++; }); });
-    const allPct = allTotal ? Math.round(allDone/allTotal*100) : 0;
-    let streak = 0;
-    for(let i = 0; i < 90; i++){
-      const s = getDayStats(isoOf(daysAgo(i)));
-      if(s.total === 0) continue;
-      if(s.done === s.total) streak++; else break;
-    }
-    const subjectMap = getSubjectStats();
+    /* ---- 1. Add progress strip at top (before tt-grid) ---- */
+    if(!pg.querySelector('#ttProgressStrip')){
+      const days14 = getRecentDays(14);
+      const todayStats = getDayStats(todayStr);
+      let weekDone = 0, weekTotal = 0;
+      days14.slice(-7).forEach(d => { weekDone += d.done; weekTotal += d.total; });
+      const weekPct = weekTotal ? Math.round(weekDone/weekTotal*100) : 0;
+      let allDone = 0, allTotal = 0;
+      D.timetable.forEach(c => { if(c.checked) Object.keys(c.checked).forEach(k => { allTotal++; if(c.checked[k]) allDone++; }); });
+      const allPct = allTotal ? Math.round(allDone/allTotal*100) : 0;
+      let streak = 0;
+      for(let i = 0; i < 90; i++){
+        const s = getDayStats(isoOf(daysAgo(i)));
+        if(s.total === 0) continue;
+        if(s.done === s.total) streak++; else break;
+      }
+      const subjectMap = getSubjectStats();
 
-    pg.innerHTML = `
-    <div class="page-head">
-      <div>
-        <h2>Timetable</h2>
-        <p>Tap the checkbox on any class to mark it done for today</p>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        ${selecting ? `
-          <button class="btn btn-ghost" id="ttSelectCancel">Cancel</button>
-          <button class="btn btn-ghost" id="ttSelectAll">Select All</button>
-          <button class="btn btn-danger" id="ttDeleteSelected" ${selectedIds.size === 0 ? 'disabled' : ''}>🗑️ Delete (${selectedIds.size})</button>
-        ` : `
-          <button class="btn btn-ghost" id="bulkBtn">Bulk Import</button>
-          <button class="btn btn-ghost" id="ttSelectBtn">☑️ Select</button>
-          <button class="btn btn-primary" id="addClass">+ Add Class</button>
-        `}
-      </div>
-    </div>
-
-    <!-- Progress strip -->
-    <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;margin-bottom:20px;align-items:center;">
-      <div class="card" style="padding:14px;display:flex;justify-content:center;">
-        ${donutChart(todayStats.done, todayStats.total)}
-      </div>
-      <div class="card" style="padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;align-items:center;">
-        <div>
-          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">This Week</div>
-          <div style="font-size:1.5rem;font-weight:800;color:${weekPct>=80?'var(--color-success)':weekPct>=50?'var(--color-accent)':'var(--color-danger)'};">${weekPct}%</div>
-          <div style="font-size:.75rem;color:var(--color-text-2);">${weekDone}/${weekTotal} classes</div>
+      const strip = document.createElement('div');
+      strip.id = 'ttProgressStrip';
+      strip.innerHTML = `
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;margin-bottom:16px;align-items:center;">
+          <div class="card" style="padding:12px;display:flex;justify-content:center;">
+            ${donutChart(todayStats.done, todayStats.total)}
+          </div>
+          <div class="card" style="padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;align-items:center;">
+            <div>
+              <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">This Week</div>
+              <div style="font-size:1.4rem;font-weight:800;color:${weekPct>=80?'var(--color-success)':weekPct>=50?'var(--color-accent)':'var(--color-danger)'};">${weekPct}%</div>
+              <div style="font-size:.72rem;color:var(--color-text-2);">${weekDone}/${weekTotal} classes</div>
+            </div>
+            <div>
+              <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">All-Time</div>
+              <div style="font-size:1.4rem;font-weight:800;color:${allPct>=80?'var(--color-success)':allPct>=50?'var(--color-accent)':'var(--color-danger)'};">${allPct}%</div>
+              <div style="font-size:.72rem;color:var(--color-text-2);">${allDone}/${allTotal} classes</div>
+            </div>
+            <div>
+              <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">Streak</div>
+              <div style="font-size:1.4rem;font-weight:800;color:var(--color-accent);">🔥 ${streak}</div>
+              <div style="font-size:.72rem;color:var(--color-text-2);">day${streak===1?'':'s'} in a row</div>
+            </div>
+          </div>
         </div>
-        <div>
-          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">All-Time</div>
-          <div style="font-size:1.5rem;font-weight:800;color:${allPct>=80?'var(--color-success)':allPct>=50?'var(--color-accent)':'var(--color-danger)'};">${allPct}%</div>
-          <div style="font-size:.75rem;color:var(--color-text-2);">${allDone}/${allTotal} classes</div>
+        <div class="card" style="padding:14px;margin-bottom:16px;">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:3px;">Last 14 Days</div>
+          <div style="font-size:.75rem;color:var(--color-text-2);margin-bottom:6px;">% of classes completed each day</div>
+          ${barChart(days14)}
         </div>
-        <div>
-          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">Streak</div>
-          <div style="font-size:1.5rem;font-weight:800;color:var(--color-accent);">🔥 ${streak}</div>
-          <div style="font-size:.75rem;color:var(--color-text-2);">day${streak===1?'':'s'} in a row</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 14-day chart -->
-    <div class="card" style="padding:16px;margin-bottom:20px;">
-      <div style="font-weight:700;font-size:.95rem;margin-bottom:4px;">Last 14 Days</div>
-      <div style="font-size:.78rem;color:var(--color-text-2);margin-bottom:8px;">% of classes completed each day</div>
-      ${barChart(days14)}
-    </div>
-
-    <!-- Week grid -->
-    <div class="card tt-wrap">
-      <div class="tt-grid" style="grid-template-columns:70px repeat(6,1fr)">
-        <div></div>
-        ${DAYS.map(d => `<div class="tt-head">${d}</div>`).join('')}
-        ${times.length ? times.map(t => `
-          <div class="tt-cell tt-time">${t}</div>
-          ${DAYS.map((_, di) => {
-            const cls = D.timetable.filter(c => c.day === di && c.start === t);
-            return `<div class="tt-cell" style="padding:3px">
-              ${cls.map(c => {
-                const isSel = selectedIds.has(c.id);
-                const isDone = c.checked && c.checked[todayStr];
-                return `
-                  <div style="position:relative;margin-bottom:4px;">
-                    <button
-                      class="class-chip"
-                      style="background:${subjColorByName(c.subject)};padding-left:36px;${selecting ? 'opacity:' + (isSel ? '1' : '0.75') + ';' : ''}"
-                      ${selecting ? `data-select="${c.id}"` : `data-edit="${c.id}"`}>
-                      <b>${esc(c.subject)}</b>
-                      <small>${c.start}–${c.end}<br>${esc(c.method)}</small>
-                    </button>
-                    ${selecting ? `
-                      <div style="position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.9)'};border:2px solid ${isSel ? 'var(--color-primary)' : 'rgba(0,0,0,0.25)'};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;">${isSel ? '✓' : ''}</div>
-                    ` : `
-                      <button
-                        data-check="${c.id}"
-                        title="${isDone ? 'Mark as not done' : 'Mark as done for today'}"
-                        style="position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:6px;border:2px solid ${isDone ? '#27AE60' : 'rgba(255,255,255,0.9)'};background:${isDone ? '#27AE60' : 'rgba(255,255,255,0.25)'};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">
-                        ${isDone ? '✓' : ''}
-                      </button>
-                    `}
-                  </div>`;
-              }).join('')}
-            </div>`;
-          }).join('')}
-        `).join('') : `<div class="empty" style="grid-column:1/-1">No classes yet. Add your first class or import your timetable.</div>`}
-      </div>
-    </div>
-
-    <!-- Subject breakdown -->
-    ${Object.keys(subjectMap).length > 0 ? `
-    <div class="card" style="padding:16px;margin-top:20px;">
-      <div style="font-weight:700;font-size:.95rem;margin-bottom:8px;">By Subject</div>
-      <div style="font-size:.78rem;color:var(--color-text-2);margin-bottom:12px;">How often you complete each subject's classes</div>
-      ${subjectRows(subjectMap)}
-    </div>` : ''}
-
-    <div class="card" style="margin-top:16px;padding:12px 16px;font-size:.82rem;color:var(--color-text-2);">
-      ✓ Ticked boxes are for <b>today only</b> (${new Date().toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})}). They reset each new day.
-    </div>`;
-
-    // wire header buttons
-    if(selecting){
-      document.getElementById('ttSelectCancel').onclick = () => { selecting = false; selectedIds.clear(); render(); };
-      document.getElementById('ttSelectAll').onclick = () => { D.timetable.forEach(c => selectedIds.add(c.id)); render(); };
-      document.getElementById('ttDeleteSelected').onclick = () => {
-        if(selectedIds.size === 0) return;
-        if(!confirm('Delete ' + selectedIds.size + ' selected class' + (selectedIds.size===1?'':'es') + '?\n\nThis cannot be undone.')) return;
-        const n = selectedIds.size;
-        D.timetable = D.timetable.filter(c => !selectedIds.has(c.id));
-        save();
-        toast('🗑️ ' + n + ' class' + (n===1?'':'es') + ' deleted','success');
-        selectedIds.clear(); selecting = false; render();
-      };
-    } else {
-      document.getElementById('addClass').onclick = () => classForm();
-      document.getElementById('bulkBtn').onclick = () => bulkImport();
-      document.getElementById('ttSelectBtn').onclick = () => { selecting = true; selectedIds.clear(); render(); };
+        ${Object.keys(subjectMap).length > 0 ? `
+        <div class="card" style="padding:14px;margin-bottom:16px;">
+          <div style="font-weight:700;font-size:.92rem;margin-bottom:8px;">By Subject</div>
+          ${subjectRows(subjectMap)}
+        </div>` : ''}
+      `;
+      // insert at top of page (after .page-head)
+      const head = pg.querySelector('.page-head');
+      if(head && head.nextSibling){
+        pg.insertBefore(strip, head.nextSibling);
+      } else {
+        pg.insertBefore(strip, pg.firstChild);
+      }
     }
 
-    // edit
-    pg.querySelectorAll('[data-edit]').forEach(b => {
-      b.onclick = () => {
-        const c = D.timetable.find(x => x.id === b.dataset.edit);
-        classForm(c);
-      };
-    });
+    /* ---- 2. Add checkboxes to each class chip ---- */
+    pg.querySelectorAll('.class-chip').forEach(chip => {
+      if(chip.querySelector('[data-check]') || chip.querySelector('[data-select]')) return;
+      const editId = chip.dataset.edit;
+      if(!editId) return;
+      const c = D.timetable.find(x => x.id === editId);
+      if(!c) return;
+      const isDone = c.checked && c.checked[todayStr];
 
-    // select mode
-    pg.querySelectorAll('[data-select]').forEach(b => {
-      b.onclick = () => {
-        const id = b.dataset.select;
-        if(selectedIds.has(id)) selectedIds.delete(id);
-        else selectedIds.add(id);
-        render();
-      };
-    });
+      chip.style.paddingLeft = '36px';
 
-    // inline check
-    pg.querySelectorAll('[data-check]').forEach(b => {
-      b.onclick = (e) => {
+      const check = document.createElement('span');
+      check.setAttribute('data-check', c.id);
+      check.title = isDone ? 'Mark as not done' : 'Mark as done for today';
+      check.style.cssText = `position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:6px;border:2px solid ${isDone ? '#27AE60' : 'rgba(255,255,255,0.9)'};background:${isDone ? '#27AE60' : 'rgba(255,255,255,0.3)'};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;`;
+      check.textContent = isDone ? '✓' : '';
+      check.onclick = (e) => {
         e.stopPropagation();
-        const id = b.dataset.check;
-        const c = D.timetable.find(x => x.id === id);
-        if(!c) return;
+        e.preventDefault();
         if(!c.checked) c.checked = {};
         c.checked[todayStr] = !c.checked[todayStr];
         save();
-        toast(c.checked[todayStr] ? '✅ Marked done for today' : '⏳ Unmarked','info');
-        render();
+        toast(c.checked[todayStr] ? '✅ Done for today' : '⏳ Unmarked','info');
+        // re-render page
+        if(typeof render === 'function'){ try{ render(); }catch(_){} }
+        setTimeout(enhanceTimetable, 50);
       };
+
+      chip.style.position = 'relative';
+      chip.appendChild(check);
     });
+
+    /* ---- 3. Wire "Select" button ---- */
+    const selectBtn = pg.querySelector('#ttSelectBtn');
+    if(selectBtn && !selectBtn.dataset.wired){
+      selectBtn.dataset.wired = '1';
+      selectBtn.onclick = () => { selecting = true; selectedIds.clear(); render(); setTimeout(enhanceTimetable, 50); };
+    }
+    const addBtn = pg.querySelector('#addClass');
+    if(addBtn && !addBtn.dataset.wired){
+      addBtn.dataset.wired = '1';
+      addBtn.onclick = () => classForm();
+    }
+    const bulkBtn = pg.querySelector('#bulkBtn');
+    if(bulkBtn && !bulkBtn.dataset.wired){
+      bulkBtn.dataset.wired = '1';
+      bulkBtn.onclick = () => bulkImport();
+    }
+
+    /* ---- 4. If selecting, replace header with delete toolbar & add select circles ---- */
+    if(selecting){
+      const header = pg.querySelector('.page-head > div:last-child');
+      if(header && !header.querySelector('#ttSelectCancel')){
+        header.innerHTML = `
+          <button class="btn btn-ghost" id="ttSelectCancel">Cancel</button>
+          <button class="btn btn-ghost" id="ttSelectAll">Select All</button>
+          <button class="btn btn-danger" id="ttDeleteSelected" ${selectedIds.size === 0 ? 'disabled' : ''}>🗑️ Delete (${selectedIds.size})</button>
+        `;
+        document.getElementById('ttSelectCancel').onclick = () => { selecting = false; selectedIds.clear(); render(); setTimeout(enhanceTimetable, 50); };
+        document.getElementById('ttSelectAll').onclick = () => { D.timetable.forEach(c => selectedIds.add(c.id)); render(); setTimeout(enhanceTimetable, 50); };
+        document.getElementById('ttDeleteSelected').onclick = () => {
+          if(selectedIds.size === 0) return;
+          if(!confirm('Delete ' + selectedIds.size + ' selected class' + (selectedIds.size===1?'':'es') + '?')) return;
+          const n = selectedIds.size;
+          D.timetable = D.timetable.filter(c => !selectedIds.has(c.id));
+          save();
+          toast('🗑️ ' + n + ' deleted','success');
+          selectedIds.clear(); selecting = false; render(); setTimeout(enhanceTimetable, 50);
+        };
+      }
+
+      // add select circles
+      pg.querySelectorAll('.class-chip').forEach(chip => {
+        if(chip.querySelector('[data-selcircle]')) return;
+        const editId = chip.dataset.edit;
+        if(!editId) return;
+        const isSel = selectedIds.has(editId);
+        chip.style.paddingLeft = '36px';
+        const circle = document.createElement('span');
+        circle.setAttribute('data-selcircle', '1');
+        circle.style.cssText = `position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;border:2px solid ${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.9)'};background:${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.3)'};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;`;
+        circle.textContent = isSel ? '✓' : '';
+        chip.style.position = 'relative';
+        chip.appendChild(circle);
+        // disable edit while in select mode — instead, toggle selection
+        chip.onclick = (e) => {
+          e.preventDefault();
+          const id = editId;
+          if(selectedIds.has(id)) selectedIds.delete(id);
+          else selectedIds.add(id);
+          render();
+          setTimeout(enhanceTimetable, 50);
+        };
+      });
+    }
+  }
+
+  /* ============================================================
+     Wrap render() so enhanceTimetable runs after every render
+  ============================================================ */
+  const origRender = window.render;
+  window.render = function(){
+    origRender.apply(this, arguments);
+    // small delay so the page is in the DOM
+    setTimeout(() => {
+      if(typeof current !== 'undefined' && current === 'timetable') enhanceTimetable();
+    }, 30);
   };
 
-  // remove the "Progress" sidebar item if it was added earlier
-  if(typeof PAGES !== 'undefined' && Array.isArray(PAGES)){
-    const idx = PAGES.findIndex(p => p[0] === 'progress');
-    if(idx > -1) PAGES.splice(idx, 1);
-  }
-  if(typeof RENDERERS !== 'undefined' && RENDERERS.progress){
-    delete RENDERERS.progress;
-  }
-  if(typeof buildNav === 'function') buildNav();
+  /* Also try on load, in case timetable is already showing */
+  setTimeout(() => {
+    if(typeof current !== 'undefined' && current === 'timetable') enhanceTimetable();
+  }, 400);
 
-  // re-render if on timetable
-  if(typeof current !== 'undefined' && current === 'timetable'){
-    setTimeout(() => { try{ render(); }catch(_){} }, 100);
-  }
-
-  console.log('✓ Timetable with checkboxes + graphs + multi-select loaded');
+  console.log('✓ Timetable add-on loaded');
 })();
 </script>
 </body>
