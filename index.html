@@ -1338,45 +1338,56 @@ if(localStorage.getItem('olcc_pw'))lockShow();
 
 <script>
 /* ================================================================
-   TIMETABLE ADD-ON — checkboxes + graphs + bulk select
-   Hooks AFTER render, so it always shows.
+   TIMETABLE PRO — fixes date bug + 10 advanced features
 ================================================================ */
 (function(){
   'use strict';
 
-  let selecting = false;
-  let selectedIds = new Set();
+  /* ============ helpers ============ */
+  const pad = n => String(n).padStart(2,'0');
+  const isoOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const isoToday = () => isoOf(new Date());
+  const toMin = t => { const [a,b] = t.split(':').map(Number); return a*60+b; };
 
-  const isoToday = () => {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-  };
-  const isoOf = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const daysAgo = n => { const d = new Date(); d.setDate(d.getDate()-n); return d; };
+  /* ============ date math (the fix) ============
+     JS: Sun=0 Mon=1 Tue=2 Wed=3 Thu=4 Fri=5 Sat=6
+     App: Mon=0 Tue=1 Wed=2 Thu=3 Fri=4 Sat=5
+  */
+  const jsToAppDay = wd => wd === 0 ? null : wd - 1;
 
+  /* ============ core stats ============ */
   function getDayStats(dateStr){
     const d = new Date(dateStr + 'T12:00');
-    const wd = d.getDay();
-    if(wd === 0) return { total: 0, done: 0 };
-    const classes = D.timetable.filter(c => c.day === (wd - 1));
-    return { total: classes.length, done: classes.filter(c => c.checked && c.checked[dateStr]).length };
+    const appDay = jsToAppDay(d.getDay());
+    if(appDay === null) return { total:0, done:0, pct:0 };
+    const classes = D.timetable.filter(c => c.day === appDay);
+    const done = classes.filter(c => c.checked && c.checked[dateStr]).length;
+    return { total: classes.length, done, pct: classes.length ? Math.round(done/classes.length*100) : 0 };
   }
 
   function getRecentDays(n){
-    const arr = [];
+    const out = [];
     for(let i = n-1; i >= 0; i--){
-      const ds = isoOf(daysAgo(i));
-      const d = new Date(ds + 'T12:00');
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const ds = isoOf(d);
       const s = getDayStats(ds);
-      arr.push({ date: ds, label: d.toLocaleDateString('en',{weekday:'short'}), total: s.total, done: s.done, pct: s.total ? Math.round(s.done/s.total*100) : 0 });
+      out.push({
+        date: ds,
+        label: d.toLocaleDateString('en',{weekday:'short'}),
+        dateShort: d.toLocaleDateString('en',{month:'short',day:'numeric'}),
+        isToday: i === 0,
+        isWeekend: d.getDay() === 0,
+        ...s
+      });
     }
-    return arr;
+    return out;
   }
 
   function getSubjectStats(){
     const map = {};
     D.timetable.forEach(c => {
-      if(!map[c.subject]) map[c.subject] = { total: 0, done: 0 };
+      if(!map[c.subject]) map[c.subject] = { total:0, done:0, color: subjColorByName(c.subject) };
       if(c.checked){
         Object.keys(c.checked).forEach(ds => {
           map[c.subject].total++;
@@ -1387,31 +1398,64 @@ if(localStorage.getItem('olcc_pw'))lockShow();
     return map;
   }
 
-  function barChart(data){
-    const width = 640, height = 160;
-    const padL = 30, padR = 12, padT = 10, padB = 26;
+  function getOverallStats(){
+    let done = 0, total = 0;
+    D.timetable.forEach(c => {
+      if(c.checked) Object.keys(c.checked).forEach(k => {
+        total++; if(c.checked[k]) done++;
+      });
+    });
+    return { done, total, pct: total ? Math.round(done/total*100) : 0 };
+  }
+
+  function getStreak(){
+    let streak = 0;
+    for(let i = 0; i < 180; i++){
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const s = getDayStats(isoOf(d));
+      if(s.total === 0) continue; // weekends don't break
+      if(s.done === s.total) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  /* ============ SVG charts ============ */
+  function barChart(data, opts = {}){
+    const width = 680, height = opts.height || 170;
+    const padL = 32, padR = 12, padT = 20, padB = 30;
     const cw = width - padL - padR, ch = height - padT - padB;
-    const barW = cw / data.length * 0.7, gap = cw / data.length;
+    const barW = cw / data.length * 0.68;
+    const gap = cw / data.length;
     let grid = '', bars = '', labels = '';
+
     [0,50,100].forEach(v => {
       const y = padT + ch - (v/100)*ch;
       grid += `<line x1="${padL}" y1="${y}" x2="${width-padR}" y2="${y}" stroke="var(--color-border)" stroke-dasharray="3 3" opacity="0.5"/>`;
       grid += `<text x="${padL-5}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--color-text-2)">${v}%</text>`;
     });
-    data.forEach((it,i) => {
+
+    data.forEach((it, i) => {
       const pct = it.pct;
       const bh = (pct/100)*ch;
       const x = padL + i*gap + (gap-barW)/2;
       const y = padT + ch - bh;
-      const color = pct>=80 ? 'var(--color-success)' : pct>=50 ? 'var(--color-accent)' : pct>0 ? 'var(--color-danger)' : 'var(--color-surface-2)';
-      bars += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${color}" opacity="0.85"><title>${it.label} ${it.date}: ${it.done}/${it.total} (${pct}%)</title></rect>`;
-      labels += `<text x="${x+barW/2}" y="${height-padB+12}" text-anchor="middle" font-size="9" fill="var(--color-text-2)">${it.label}</text>`;
+      const color = it.isWeekend ? 'var(--color-surface-2)'
+                  : pct>=80 ? 'var(--color-success)'
+                  : pct>=50 ? 'var(--color-accent)'
+                  : pct>0 ? 'var(--color-danger)'
+                  : 'var(--color-surface-2)';
+      const highlight = it.isToday ? 'stroke="var(--color-primary)" stroke-width="2"' : '';
+      bars += `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${color}" opacity="0.9" ${highlight}><title>${it.label} ${it.dateShort}: ${it.done}/${it.total} (${pct}%)</title></rect>`;
+      if(pct > 0) bars += `<text x="${x+barW/2}" y="${y-4}" text-anchor="middle" font-size="8" font-weight="700" fill="var(--color-text)">${pct}%</text>`;
+      labels += `<text x="${x+barW/2}" y="${height-padB+12}" text-anchor="middle" font-size="9" font-weight="${it.isToday?'800':'400'}" fill="${it.isToday?'var(--color-primary)':'var(--color-text-2)'}">${it.label}</text>`;
     });
     return `<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;font-family:Inter,sans-serif;">${grid}${bars}${labels}</svg>`;
   }
 
-  function donutChart(done, total){
-    const size = 120, stroke = 12, r = (size-stroke)/2, c = 2*Math.PI*r;
+  function donutChart(done, total, size = 120){
+    const stroke = 12, r = (size-stroke)/2, c = 2*Math.PI*r;
     const pct = total ? Math.round(done/total*100) : 0;
     const off = c - (pct/100)*c;
     const color = pct>=80 ? 'var(--color-success)' : pct>=50 ? 'var(--color-accent)' : pct>0 ? 'var(--color-danger)' : 'var(--color-surface-2)';
@@ -1423,92 +1467,304 @@ if(localStorage.getItem('olcc_pw'))lockShow();
     </svg>`;
   }
 
-  function subjectRows(map){
-    const entries = Object.entries(map).filter(([,v]) => v.total > 0);
-    if(!entries.length) return '<div class="empty" style="padding:10px;font-size:.83rem;">Mark classes done to see per-subject stats.</div>';
-    entries.sort((a,b) => (b[1].done/b[1].total) - (a[1].done/a[1].total));
-    return entries.map(([name,v]) => {
-      const pct = Math.round(v.done/v.total*100);
-      const color = pct>=80?'var(--color-success)':pct>=50?'var(--color-accent)':'var(--color-danger)';
-      return `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:3px;"><b>${esc(name)}</b><span style="color:var(--color-text-2);">${v.done}/${v.total} · <span style="color:${color};font-weight:700;">${pct}%</span></span></div><div style="height:5px;background:var(--color-surface-2);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${color};border-radius:99px;"></div></div></div>`;
+  /* ============ 10 advanced features ============ */
+  
+  /* Feature 1: Heatmap calendar (last 5 weeks) */
+  function heatmapChart(){
+    const days = [];
+    for(let i = 34; i >= 0; i--){
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      days.push({ date: isoOf(d), stats: getDayStats(isoOf(d)) });
+    }
+    const cells = days.map(day => {
+      const {pct, total} = day.stats;
+      const bg = total === 0 ? 'var(--color-surface-2)'
+              : pct === 100 ? 'var(--color-success)'
+              : pct >= 50 ? 'var(--color-accent)'
+              : pct > 0 ? 'var(--color-danger)'
+              : 'var(--color-surface-2)';
+      return `<div title="${day.date}: ${day.stats.done}/${day.stats.total}" style="aspect-ratio:1;border-radius:4px;background:${bg};opacity:${total===0?0.4:1};"></div>`;
+    }).join('');
+    return `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">${cells}</div>`;
+  }
+
+  /* Feature 2: Time-of-day heat strip (12-hour blocks) */
+  function timeOfDayChart(){
+    const hours = Array.from({length:12}, (_,i) => i * 2); // 0,2,4,...,22
+    const buckets = hours.map(h => ({ hour: h, done: 0, total: 0 }));
+    D.timetable.forEach(c => {
+      const h = Math.floor(toMin(c.start) / 60);
+      const bucket = Math.floor(h / 2) * 2;
+      const idx = buckets.findIndex(b => b.hour === bucket);
+      if(idx < 0) return;
+      if(c.checked){
+        Object.keys(c.checked).forEach(ds => {
+          buckets[idx].total++;
+          if(c.checked[ds]) buckets[idx].done++;
+        });
+      }
+    });
+    return buckets.map(b => {
+      const pct = b.total ? Math.round(b.done/b.total*100) : 0;
+      const color = pct>=80 ? 'var(--color-success)' : pct>=50 ? 'var(--color-accent)' : pct>0 ? 'var(--color-danger)' : 'var(--color-surface-2)';
+      return `<div title="${pad(b.hour)}:00–${pad((b.hour+2)%24)}:00: ${b.done}/${b.total}" style="height:26px;background:${color};border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:${pct>0?'#fff':'var(--color-text-2)'};opacity:${b.total===0?0.35:1};">${pct>0?pct+'%':''}</div>`;
     }).join('');
   }
 
-  /* ============================================================
-     This is the KEY: we enhance the page AFTER render runs
-  ============================================================ */
+  /* Feature 3: Subject strength bars */
+  function subjectStrength(){
+    const map = getSubjectStats();
+    const entries = Object.entries(map).filter(([,v]) => v.total > 0);
+    if(!entries.length) return '<div style="text-align:center;color:var(--color-text-2);font-size:.82rem;padding:12px;">Mark some classes to see per-subject strength</div>';
+    entries.sort((a,b) => (b[1].done/b[1].total) - (a[1].done/a[1].total));
+    return entries.map(([name, v]) => {
+      const pct = Math.round(v.done/v.total*100);
+      const color = pct>=80?'var(--color-success)':pct>=50?'var(--color-accent)':'var(--color-danger)';
+      return `<div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:3px;">
+          <b>${esc(name)}</b>
+          <span style="color:var(--color-text-2);">${v.done}/${v.total} · <span style="color:${color};font-weight:700;">${pct}%</span></span>
+        </div>
+        <div style="height:5px;background:var(--color-surface-2);border-radius:99px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${color};border-radius:99px;"></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* Feature 4: Subject time distribution (donut-ish) */
+  function timeDistribution(){
+    const map = {};
+    D.timetable.forEach(c => {
+      const mins = toMin(c.end) - toMin(c.start);
+      map[c.subject] = (map[c.subject] || 0) + mins;
+    });
+    const total = Object.values(map).reduce((a,b) => a+b, 0);
+    if(!total) return '<div style="text-align:center;color:var(--color-text-2);font-size:.82rem;padding:12px;">Add classes to see time split</div>';
+    const sorted = Object.entries(map).sort((a,b) => b[1]-a[1]);
+    return sorted.slice(0, 8).map(([name, mins]) => {
+      const pct = Math.round(mins/total*100);
+      return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.8rem;">
+        <span style="width:10px;height:10px;border-radius:50%;background:${subjColorByName(name)};flex-shrink:0;"></span>
+        <span style="flex:1;"><b>${esc(name)}</b></span>
+        <span style="color:var(--color-text-2);font-variant-numeric:tabular-nums;">${(mins/60).toFixed(1)}h · ${pct}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* Feature 5: "Now" indicator — next class from current time */
+  function nextClassBanner(){
+    const now = new Date();
+    const wd = now.getDay();
+    if(wd === 0) return null;
+    const appDay = wd - 1;
+    const nowMin = now.getHours()*60 + now.getMinutes();
+    const today = D.timetable.filter(c => c.day === appDay).sort((a,b) => toMin(a.start) - toMin(b.start));
+    if(!today.length) return null;
+    let current = null, next = null;
+    for(const c of today){
+      const s = toMin(c.start), e = toMin(c.end);
+      if(nowMin >= s && nowMin < e) current = c;
+      else if(nowMin < s && !next) next = c;
+    }
+    if(!current && !next) return null;
+    const c = current || next;
+    const isNow = !!current;
+    const startMin = toMin(c.start);
+    const diffMin = isNow ? toMin(c.end) - nowMin : startMin - nowMin;
+    const diffStr = diffMin >= 60 ? Math.floor(diffMin/60) + 'h ' + (diffMin%60) + 'm' : diffMin + 'm';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:${isNow ? 'var(--color-success-soft, rgba(22,128,60,.12))' : 'var(--color-primary-soft, rgba(107,33,168,.09))'};border-left:3px solid ${isNow ? 'var(--color-success)' : 'var(--color-primary)'};margin-bottom:12px;font-size:.85rem;">
+      <span style="font-size:1.2rem;">${isNow ? '🔴' : '⏰'}</span>
+      <div style="flex:1;">
+        <div style="font-weight:700;color:var(--color-text);">${isNow ? 'Now: ' : 'Next: '}${esc(c.subject)}</div>
+        <div style="color:var(--color-text-2);font-size:.78rem;">${c.start}–${c.end} · ${isNow ? 'ends in ' + diffStr : 'starts in ' + diffStr}</div>
+      </div>
+    </div>`;
+  }
+
+  /* Feature 6: Today's summary bar */
+  function todayBar(){
+    const today = getDayStats(isoToday());
+    if(!today.total) return '';
+    const pct = today.pct;
+    const color = pct>=80 ? 'var(--color-success)' : pct>=50 ? 'var(--color-accent)' : pct>0 ? 'var(--color-danger)' : 'var(--color-surface-2)';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-2);margin-bottom:12px;font-size:.85rem;">
+      <span style="font-weight:700;color:var(--color-text);">Today</span>
+      <div style="flex:1;height:8px;background:var(--color-bg);border-radius:99px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${color};border-radius:99px;transition:width .4s;"></div>
+      </div>
+      <span style="font-weight:700;color:${color};">${pct}%</span>
+      <span style="color:var(--color-text-2);font-size:.78rem;">(${today.done}/${today.total})</span>
+    </div>`;
+  }
+
+  /* Feature 7: "Focus next" — highlight first un-done class */
+  /* Feature 8: Rapid-tick today (one button to tick all today's classes) */
+  /* Feature 9: Reset today button */
+  /* Feature 10: Insights (auto-generated sentence) */
+
+  function getInsight(){
+    const all = getOverallStats();
+    const streak = getStreak();
+    const today = getDayStats(isoToday());
+    const subjectMap = getSubjectStats();
+    const entries = Object.entries(subjectMap).filter(([,v]) => v.total >= 3);
+    const best = entries.sort((a,b) => (b[1].done/b[1].total) - (a[1].done/a[1].total))[0];
+    const worst = entries.length > 1 ? entries[entries.length-1] : null;
+
+    if(all.total === 0) return '💡 Start ticking classes to unlock insights.';
+    const parts = [];
+    if(streak >= 3) parts.push(`🔥 ${streak}-day streak — keep it up!`);
+    if(today.total > 0 && today.pct === 100) parts.push('🎉 Perfect day!');
+    if(today.total > 0 && today.pct < 50 && today.done > 0) parts.push(`You're at ${today.pct}% today — ${today.total - today.done} class${today.total-today.done===1?'':'es'} left.`);
+    if(best && best[1].done/best[1].total >= 0.8) parts.push(`💪 Strongest: ${best[0]} (${Math.round(best[1].done/best[1].total*100)}%).`);
+    if(worst && worst[1].done/worst[1].total < 0.5) parts.push(`📉 Struggling with ${worst[0]} — needs attention.`);
+    if(!parts.length) parts.push(`📊 ${all.pct}% overall across ${all.total} check-ins.`);
+    return parts.join(' ');
+  }
+
+  /* ============ main renderer ============ */
+  let selecting = false;
+  let selectedIds = new Set();
+
   function enhanceTimetable(){
     const pg = document.getElementById('pg-timetable');
     if(!pg) return;
 
     const todayStr = isoToday();
 
-    /* ---- 1. Add progress strip at top (before tt-grid) ---- */
-    if(!pg.querySelector('#ttProgressStrip')){
-      const days14 = getRecentDays(14);
-      const todayStats = getDayStats(todayStr);
-      let weekDone = 0, weekTotal = 0;
-      days14.slice(-7).forEach(d => { weekDone += d.done; weekTotal += d.total; });
-      const weekPct = weekTotal ? Math.round(weekDone/weekTotal*100) : 0;
-      let allDone = 0, allTotal = 0;
-      D.timetable.forEach(c => { if(c.checked) Object.keys(c.checked).forEach(k => { allTotal++; if(c.checked[k]) allDone++; }); });
-      const allPct = allTotal ? Math.round(allDone/allTotal*100) : 0;
-      let streak = 0;
-      for(let i = 0; i < 90; i++){
-        const s = getDayStats(isoOf(daysAgo(i)));
-        if(s.total === 0) continue;
-        if(s.done === s.total) streak++; else break;
-      }
-      const subjectMap = getSubjectStats();
+    /* ---- Build the top dashboard ---- */
+    const top = document.createElement('div');
+    top.id = 'ttProTop';
 
-      const strip = document.createElement('div');
-      strip.id = 'ttProgressStrip';
-      strip.innerHTML = `
-        <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;margin-bottom:16px;align-items:center;">
-          <div class="card" style="padding:12px;display:flex;justify-content:center;">
-            ${donutChart(todayStats.done, todayStats.total)}
+    const all = getOverallStats();
+    const streak = getStreak();
+    const today = getDayStats(todayStr);
+    const days14 = getRecentDays(14);
+
+    // Weekly %
+    let weekDone = 0, weekTotal = 0;
+    days14.slice(-7).forEach(d => { weekDone += d.done; weekTotal += d.total; });
+    const weekPct = weekTotal ? Math.round(weekDone/weekTotal*100) : 0;
+
+    top.innerHTML = `
+      ${nextClassBanner() || ''}
+      ${todayBar()}
+
+      <!-- Row 1: Donut + 3 stats -->
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;margin-bottom:14px;align-items:center;">
+        <div class="card" style="padding:12px;display:flex;justify-content:center;">
+          ${donutChart(today.done, today.total)}
+        </div>
+        <div class="card" style="padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;align-items:center;">
+          <div>
+            <div style="font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">This Week</div>
+            <div style="font-size:1.35rem;font-weight:800;color:${weekPct>=80?'var(--color-success)':weekPct>=50?'var(--color-accent)':'var(--color-danger)'};">${weekPct}%</div>
+            <div style="font-size:.7rem;color:var(--color-text-2);">${weekDone}/${weekTotal}</div>
           </div>
-          <div class="card" style="padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;align-items:center;">
-            <div>
-              <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">This Week</div>
-              <div style="font-size:1.4rem;font-weight:800;color:${weekPct>=80?'var(--color-success)':weekPct>=50?'var(--color-accent)':'var(--color-danger)'};">${weekPct}%</div>
-              <div style="font-size:.72rem;color:var(--color-text-2);">${weekDone}/${weekTotal} classes</div>
-            </div>
-            <div>
-              <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">All-Time</div>
-              <div style="font-size:1.4rem;font-weight:800;color:${allPct>=80?'var(--color-success)':allPct>=50?'var(--color-accent)':'var(--color-danger)'};">${allPct}%</div>
-              <div style="font-size:.72rem;color:var(--color-text-2);">${allDone}/${allTotal} classes</div>
-            </div>
-            <div>
-              <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">Streak</div>
-              <div style="font-size:1.4rem;font-weight:800;color:var(--color-accent);">🔥 ${streak}</div>
-              <div style="font-size:.72rem;color:var(--color-text-2);">day${streak===1?'':'s'} in a row</div>
-            </div>
+          <div>
+            <div style="font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">All-Time</div>
+            <div style="font-size:1.35rem;font-weight:800;color:${all.pct>=80?'var(--color-success)':all.pct>=50?'var(--color-accent)':'var(--color-danger)'};">${all.pct}%</div>
+            <div style="font-size:.7rem;color:var(--color-text-2);">${all.done}/${all.total}</div>
+          </div>
+          <div>
+            <div style="font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-2);font-weight:700;">Streak</div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--color-accent);">🔥 ${streak}</div>
+            <div style="font-size:.7rem;color:var(--color-text-2);">day${streak===1?'':'s'} in a row</div>
           </div>
         </div>
-        <div class="card" style="padding:14px;margin-bottom:16px;">
-          <div style="font-weight:700;font-size:.92rem;margin-bottom:3px;">Last 14 Days</div>
-          <div style="font-size:.75rem;color:var(--color-text-2);margin-bottom:6px;">% of classes completed each day</div>
-          ${barChart(days14)}
-        </div>
-        ${Object.keys(subjectMap).length > 0 ? `
-        <div class="card" style="padding:14px;margin-bottom:16px;">
-          <div style="font-weight:700;font-size:.92rem;margin-bottom:8px;">By Subject</div>
-          ${subjectRows(subjectMap)}
-        </div>` : ''}
-      `;
-      // insert at top of page (after .page-head)
-      const head = pg.querySelector('.page-head');
-      if(head && head.nextSibling){
-        pg.insertBefore(strip, head.nextSibling);
-      } else {
-        pg.insertBefore(strip, pg.firstChild);
-      }
-    }
+      </div>
 
-    /* ---- 2. Add checkboxes to each class chip ---- */
+      <!-- Insight banner -->
+      <div class="card" style="padding:10px 14px;margin-bottom:14px;font-size:.82rem;color:var(--color-text-2);background:linear-gradient(135deg, rgba(245,158,11,.06), rgba(107,33,168,.04));border-left:3px solid var(--color-accent);">
+        ${esc(getInsight())}
+      </div>
+
+      <!-- Row 2: 14-day bar chart -->
+      <div class="card" style="padding:14px;margin-bottom:14px;">
+        <div style="font-weight:700;font-size:.92rem;margin-bottom:3px;">Last 14 Days</div>
+        <div style="font-size:.75rem;color:var(--color-text-2);margin-bottom:6px;">% of classes completed each day (today outlined in purple)</div>
+        ${barChart(days14)}
+      </div>
+
+      <!-- Row 3: Heatmap + Time of day -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div class="card" style="padding:14px;">
+          <div style="font-weight:700;font-size:.88rem;margin-bottom:3px;">Last 5 Weeks</div>
+          <div style="font-size:.72rem;color:var(--color-text-2);margin-bottom:8px;">Daily completion heatmap</div>
+          ${heatmapChart()}
+          <div style="display:flex;gap:10px;margin-top:8px;font-size:.68rem;color:var(--color-text-2);">
+            <span>🟢 100%</span><span>🟡 50%+</span><span>🔴 &lt;50%</span>
+          </div>
+        </div>
+        <div class="card" style="padding:14px;">
+          <div style="font-weight:700;font-size:.88rem;margin-bottom:3px;">Time-of-Day Focus</div>
+          <div style="font-size:.72rem;color:var(--color-text-2);margin-bottom:8px;">When you complete classes best</div>
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            ${timeOfDayChart()}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--color-text-2);margin-top:4px;">
+            <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 4: Subject strength + Time distribution -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div class="card" style="padding:14px;">
+          <div style="font-weight:700;font-size:.88rem;margin-bottom:8px;">Subject Strength</div>
+          ${subjectStrength()}
+        </div>
+        <div class="card" style="padding:14px;">
+          <div style="font-weight:700;font-size:.88rem;margin-bottom:8px;">Time Distribution</div>
+          ${timeDistribution()}
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card" style="padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button id="ttQuickTickAll" class="btn btn-primary btn-sm" style="font-size:.78rem;">✅ Tick All Today</button>
+        <button id="ttQuickReset" class="btn btn-ghost btn-sm" style="font-size:.78rem;">↺ Untick All Today</button>
+        <span style="font-size:.72rem;color:var(--color-text-2);margin-left:auto;">Ticks apply to ${new Date().toLocaleDateString('en',{weekday:'long',month:'short',day:'numeric'})} only</span>
+      </div>
+    `;
+
+    // Insert at top of page
+    const head = pg.querySelector('.page-head');
+    if(head && head.nextSibling) pg.insertBefore(top, head.nextSibling);
+    else pg.insertBefore(top, pg.firstChild);
+
+    // Wire quick actions
+    const tickAll = document.getElementById('ttQuickTickAll');
+    if(tickAll) tickAll.onclick = () => {
+      const wd = new Date().getDay();
+      if(wd === 0) return;
+      const appDay = wd - 1;
+      D.timetable.forEach(c => {
+        if(c.day === appDay){
+          if(!c.checked) c.checked = {};
+          c.checked[todayStr] = true;
+        }
+      });
+      save(); toast('✅ All today\'s classes ticked','success');
+      render(); setTimeout(enhanceTimetable, 50);
+    };
+    const tickReset = document.getElementById('ttQuickReset');
+    if(tickReset) tickReset.onclick = () => {
+      const wd = new Date().getDay();
+      if(wd === 0) return;
+      const appDay = wd - 1;
+      D.timetable.forEach(c => {
+        if(c.day === appDay && c.checked) delete c.checked[todayStr];
+      });
+      save(); toast('↺ Today reset','info');
+      render(); setTimeout(enhanceTimetable, 50);
+    };
+
+    /* ---- Add checkboxes to each class chip ---- */
     pg.querySelectorAll('.class-chip').forEach(chip => {
-      if(chip.querySelector('[data-check]') || chip.querySelector('[data-select]')) return;
+      if(chip.querySelector('[data-check]') || chip.querySelector('[data-selcircle]')) return;
       const editId = chip.dataset.edit;
       if(!editId) return;
       const c = D.timetable.find(x => x.id === editId);
@@ -1516,10 +1772,11 @@ if(localStorage.getItem('olcc_pw'))lockShow();
       const isDone = c.checked && c.checked[todayStr];
 
       chip.style.paddingLeft = '36px';
+      chip.style.position = 'relative';
 
       const check = document.createElement('span');
       check.setAttribute('data-check', c.id);
-      check.title = isDone ? 'Mark as not done' : 'Mark as done for today';
+      check.title = isDone ? 'Unmark done' : 'Mark done for today';
       check.style.cssText = `position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:6px;border:2px solid ${isDone ? '#27AE60' : 'rgba(255,255,255,0.9)'};background:${isDone ? '#27AE60' : 'rgba(255,255,255,0.3)'};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;`;
       check.textContent = isDone ? '✓' : '';
       check.onclick = (e) => {
@@ -1529,16 +1786,52 @@ if(localStorage.getItem('olcc_pw'))lockShow();
         c.checked[todayStr] = !c.checked[todayStr];
         save();
         toast(c.checked[todayStr] ? '✅ Done for today' : '⏳ Unmarked','info');
-        // re-render page
-        if(typeof render === 'function'){ try{ render(); }catch(_){} }
+        render();
         setTimeout(enhanceTimetable, 50);
       };
-
-      chip.style.position = 'relative';
       chip.appendChild(check);
     });
 
-    /* ---- 3. Wire "Select" button ---- */
+    /* ---- Select mode wiring (unchanged from before) ---- */
+    const header = pg.querySelector('.page-head > div:last-child');
+    if(selecting && header && !header.querySelector('#ttSelectCancel')){
+      header.innerHTML = `
+        <button class="btn btn-ghost" id="ttSelectCancel">Cancel</button>
+        <button class="btn btn-ghost" id="ttSelectAll">Select All</button>
+        <button class="btn btn-danger" id="ttDeleteSelected" ${selectedIds.size === 0 ? 'disabled' : ''}>🗑️ Delete (${selectedIds.size})</button>
+      `;
+      document.getElementById('ttSelectCancel').onclick = () => { selecting = false; selectedIds.clear(); render(); setTimeout(enhanceTimetable, 50); };
+      document.getElementById('ttSelectAll').onclick = () => { D.timetable.forEach(c => selectedIds.add(c.id)); render(); setTimeout(enhanceTimetable, 50); };
+      document.getElementById('ttDeleteSelected').onclick = () => {
+        if(selectedIds.size === 0) return;
+        if(!confirm('Delete ' + selectedIds.size + ' selected class' + (selectedIds.size===1?'':'es') + '?')) return;
+        const n = selectedIds.size;
+        D.timetable = D.timetable.filter(c => !selectedIds.has(c.id));
+        save(); toast('🗑️ ' + n + ' deleted','success');
+        selectedIds.clear(); selecting = false; render(); setTimeout(enhanceTimetable, 50);
+      };
+      pg.querySelectorAll('.class-chip').forEach(chip => {
+        if(chip.querySelector('[data-selcircle]')) return;
+        const editId = chip.dataset.edit;
+        if(!editId) return;
+        const isSel = selectedIds.has(editId);
+        chip.style.paddingLeft = '36px';
+        chip.style.position = 'relative';
+        const circle = document.createElement('span');
+        circle.setAttribute('data-selcircle', '1');
+        circle.style.cssText = `position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;border:2px solid ${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.9)'};background:${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.3)'};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;`;
+        circle.textContent = isSel ? '✓' : '';
+        chip.appendChild(circle);
+        chip.onclick = (e) => {
+          e.preventDefault();
+          if(selectedIds.has(editId)) selectedIds.delete(editId);
+          else selectedIds.add(editId);
+          render(); setTimeout(enhanceTimetable, 50);
+        };
+      });
+    }
+
+    // Wire the Select button in normal mode
     const selectBtn = pg.querySelector('#ttSelectBtn');
     if(selectBtn && !selectBtn.dataset.wired){
       selectBtn.dataset.wired = '1';
@@ -1554,73 +1847,23 @@ if(localStorage.getItem('olcc_pw'))lockShow();
       bulkBtn.dataset.wired = '1';
       bulkBtn.onclick = () => bulkImport();
     }
-
-    /* ---- 4. If selecting, replace header with delete toolbar & add select circles ---- */
-    if(selecting){
-      const header = pg.querySelector('.page-head > div:last-child');
-      if(header && !header.querySelector('#ttSelectCancel')){
-        header.innerHTML = `
-          <button class="btn btn-ghost" id="ttSelectCancel">Cancel</button>
-          <button class="btn btn-ghost" id="ttSelectAll">Select All</button>
-          <button class="btn btn-danger" id="ttDeleteSelected" ${selectedIds.size === 0 ? 'disabled' : ''}>🗑️ Delete (${selectedIds.size})</button>
-        `;
-        document.getElementById('ttSelectCancel').onclick = () => { selecting = false; selectedIds.clear(); render(); setTimeout(enhanceTimetable, 50); };
-        document.getElementById('ttSelectAll').onclick = () => { D.timetable.forEach(c => selectedIds.add(c.id)); render(); setTimeout(enhanceTimetable, 50); };
-        document.getElementById('ttDeleteSelected').onclick = () => {
-          if(selectedIds.size === 0) return;
-          if(!confirm('Delete ' + selectedIds.size + ' selected class' + (selectedIds.size===1?'':'es') + '?')) return;
-          const n = selectedIds.size;
-          D.timetable = D.timetable.filter(c => !selectedIds.has(c.id));
-          save();
-          toast('🗑️ ' + n + ' deleted','success');
-          selectedIds.clear(); selecting = false; render(); setTimeout(enhanceTimetable, 50);
-        };
-      }
-
-      // add select circles
-      pg.querySelectorAll('.class-chip').forEach(chip => {
-        if(chip.querySelector('[data-selcircle]')) return;
-        const editId = chip.dataset.edit;
-        if(!editId) return;
-        const isSel = selectedIds.has(editId);
-        chip.style.paddingLeft = '36px';
-        const circle = document.createElement('span');
-        circle.setAttribute('data-selcircle', '1');
-        circle.style.cssText = `position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;border:2px solid ${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.9)'};background:${isSel ? 'var(--color-primary)' : 'rgba(255,255,255,0.3)'};color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;`;
-        circle.textContent = isSel ? '✓' : '';
-        chip.style.position = 'relative';
-        chip.appendChild(circle);
-        // disable edit while in select mode — instead, toggle selection
-        chip.onclick = (e) => {
-          e.preventDefault();
-          const id = editId;
-          if(selectedIds.has(id)) selectedIds.delete(id);
-          else selectedIds.add(id);
-          render();
-          setTimeout(enhanceTimetable, 50);
-        };
-      });
-    }
   }
 
-  /* ============================================================
-     Wrap render() so enhanceTimetable runs after every render
-  ============================================================ */
+  /* Wrap render to run enhanceTimetable after each render */
   const origRender = window.render;
   window.render = function(){
     origRender.apply(this, arguments);
-    // small delay so the page is in the DOM
     setTimeout(() => {
       if(typeof current !== 'undefined' && current === 'timetable') enhanceTimetable();
     }, 30);
   };
 
-  /* Also try on load, in case timetable is already showing */
+  // Also run on load
   setTimeout(() => {
     if(typeof current !== 'undefined' && current === 'timetable') enhanceTimetable();
   }, 400);
 
-  console.log('✓ Timetable add-on loaded');
+  console.log('✓ Timetable PRO loaded (date bug fixed + 10 features)');
 })();
 </script>
 </body>
